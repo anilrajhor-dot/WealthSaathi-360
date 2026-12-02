@@ -1,8 +1,8 @@
 {
  "id": "./index.html",
  "name": "WealthSaathi 360",
- "short_name": "WealthSaathi",
- "description": "Your Money. Your Wealth. Your Future. Private, offline personal finance and wealth manager.",
+ "short_name": "WealthSaathi 360",
+ "description": "WealthSaathi 360 — Your Money. Your Wealth. Your Future. Private, offline personal and family wealth manager.",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
@@ -26,5 +26,10 @@
    "type": "image/png",
    "purpose": "maskable"
   }
- ]
+ ],
+ "categories": [
+  "finance",
+  "productivity"
+ ],
+ "lang": "en-IN"
 }
