@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
-<title>Retirement Wealth Manager</title><style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob: data: https://www.amfiindia.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>WealthSaathi 360 — Your Money. Your Wealth. Your Future.</title>
+<meta name="theme-color" content="#0f5e7a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WealthSaathi 360">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjM0Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImxnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMGY1ZTdhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWU5ZTZhIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9InVybCgjbGcpIi8+PHBhdGggZD0iTTMyIDggNTAgMTV2MTRjMCAxMi04IDIxLTE4IDI2QzIyIDUwIDE0IDQxIDE0IDI5VjE1eiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE4Ii8+PHJlY3QgeD0iMjEiIHk9IjM0IiB3aWR0aD0iNiIgaGVpZ2h0PSIxMyIgcng9IjEuNSIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI5IiB5PSIyNyIgd2lkdGg9IjYiIGhlaWdodD0iMjAiIHJ4PSIxLjUiIGZpbGw9IiNmZmYiLz48cmVjdCB4PSIzNyIgeT0iMTkiIHdpZHRoPSI2IiBoZWlnaHQ9IjI4IiByeD0iMS41IiBmaWxsPSIjZmZkMzZiIi8+PHBhdGggZD0iTTE5IDI5IDMwIDIxbDYgNSAxMC05IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmQzNmIiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4="><style>
 :root{--pri:#0f5e7a;--pri2:#0b4760;--bg:#f3f6f8;--card:#fff;--txt:#1b2a33;--mut:#5b6b75;--ok:#1e7a46;--warn:#a85f00;--bad:#b3261e;--line:#d9e2e8;--hi:#e3f4ea;--med:#fff1d6;--low:#fde4e1;--acc:#e8f1f5}
 *{box-sizing:border-box}html{font-size:16px}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.45}
@@ -62,10 +64,15 @@ body.dark .modal,body.dark .modalbox{background:var(--card);color:var(--txt)}
 @media print{.fab{display:none!important}}
 body:has(#shell.hide) .fab{display:none}
 #top .btn{color:var(--pri2);background:#fff}
+#nav .brand{display:flex;align-items:center;gap:.55rem;line-height:1.15}#nav .brand .tag{font-size:.68rem;font-weight:500;opacity:.8;margin-top:2px}.logo{flex-shrink:0}
+#fieldhelp{position:fixed;left:8px;right:8px;bottom:8px;z-index:150;display:none;align-items:center;gap:.5rem;background:#0f3d52;color:#fff;border-radius:12px;padding:.55rem .7rem;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:.92rem;line-height:1.35}
+#fieldhelp{pointer-events:none}#fieldhelp button{pointer-events:auto}body.fh-on{padding-bottom:96px}#fieldhelp.on{display:flex}#fieldhelp .fhtxt{flex:1}#fieldhelp button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;min-width:36px;height:36px;font-size:1rem;cursor:pointer}
+@media(min-width:900px){#fieldhelp{left:50%;right:auto;transform:translateX(-50%);width:min(720px,92vw)}}
+@media print{#fieldhelp{display:none!important}}
 
 </style></head><body>
 <div id="auth"></div>
-<div id="shell" class="hide"><nav id="nav"></nav><div style="flex:1;min-width:0"><div id="top"><button class="btn sm" data-act="menu">☰ Menu</button><b>Retirement Wealth Manager</b></div><main id="main"></main></div></div>
+<div id="shell" class="hide"><nav id="nav"></nav><div style="flex:1;min-width:0"><div id="top"><button class="btn sm" data-act="menu">☰ Menu</button><b>WealthSaathi 360</b></div><main id="main"></main></div></div>
 <div id="modalRoot"></div><div id="toasts"></div>
 
 <script>/*!
@@ -159,6 +166,9 @@ function sumBy(arr,f){let s=0;for(const x of arr)s+=f(x)||0;return r2(s)}
 function groupBy(arr,f){const m={};for(const x of arr){const k=f(x);(m[k]=m[k]||[]).push(x)}return m}
 function yieldUI(){return new Promise(r=>setTimeout(r,0))}
 
+const TAGLINE='Your Money. Your Wealth. Your Future.';const APPNAME='WealthSaathi 360';
+const LOGO_HTML='<svg class="logo" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f5e7a"/><stop offset="1" stop-color="#1e9e6a"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#lg)"/><path d="M32 8 50 15v14c0 12-8 21-18 26C22 50 14 41 14 29V15z" fill="#fff" opacity=".18"/><rect x="21" y="34" width="6" height="13" rx="1.5" fill="#fff"/><rect x="29" y="27" width="6" height="20" rx="1.5" fill="#fff"/><rect x="37" y="19" width="6" height="28" rx="1.5" fill="#ffd36b"/><path d="M19 29 30 21l6 5 10-9" fill="none" stroke="#ffd36b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
 /* ===== IndexedDB + encryption + authentication ===== */
 const DB_NAME='RWM_DB_v1';
 const STORES=['settings','members','accounts','imports','txns','rules','categories','fds','pension','interest','bonds','dividends','rent','properties','tds','taxpay','mftx','sharetx','insurance','expenses','loans','otherinc','investtx','mfhold','sharehold','taxinfo','docs','files','bondhold','savings','gold','liabilities','corpact','capgain','reminders'];
@@ -230,25 +240,45 @@ function authLock(){AUTH.unlocked=false;DK=null;DKraw=null;D={};}
 function pwStrength(p){let s=0;if(p.length>=8)s++;if(p.length>=12)s++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;return Math.min(s,4)}
 /* ---- backup / restore ---- */
 async function makeBackup(includeFiles,passphrase){
-  const o={format:'RWM-backup',v:1,date:new Date().toISOString(),stores:{}};
+  const o={format:'RWM-backup',v:2,app:'WealthSaathi 360',date:new Date().toISOString(),stores:{}};
   for(const s of STORES){if(s==='files'&&!includeFiles)continue;o.stores[s]=list(s)}
+  o.counts=Object.fromEntries(Object.keys(o.stores).map(k=>[k,o.stores[k].length]));
+  o.sha256=await sha256hex(JSON.stringify(o.stores));
   let txt=JSON.stringify(o);
   if(passphrase){const salt=crypto.getRandomValues(new Uint8Array(16));const k=await kdf(passphrase,salt,AUTH.iter);const e=await aesEnc(k,te.encode(txt));txt=JSON.stringify({format:'RWM-backup-enc',v:1,iter:AUTH.iter,salt:bytesToB64(salt),iv:bytesToB64(e.iv),ct:bytesToB64(new Uint8Array(e.ct))})}
   return txt;
 }
-async function restoreBackup(txt,passphrase){
-  let o=JSON.parse(txt);
-  if(o.format==='RWM-backup-enc'){if(!passphrase)throw new Error('This backup is encrypted - enter its passphrase.');
+async function sha256hex(t){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(t)));return[...h].map(x=>x.toString(16).padStart(2,'0')).join('')}
+/* decode + fully validate a backup WITHOUT touching current data; returns {o, counts, warnings} */
+async function inspectBackup(txt,passphrase){
+  let o;try{o=JSON.parse(txt)}catch(e){throw new Error('This file is not a valid backup (it could not be read as data). It may be damaged or incomplete.')}
+  if(o&&o.format==='RWM-backup-enc'){if(!passphrase)throw new Error('This backup is encrypted - enter its passphrase.');
     try{const k=await kdf(passphrase,b64ToBytes(o.salt),o.iter);o=JSON.parse(td.decode(await aesDec(k,b64ToBytes(o.iv),b64ToBytes(o.ct))))}catch(e){throw new Error('Wrong passphrase or damaged backup.')}}
-  if(o.format!=='RWM-backup')throw new Error('Not a Retirement Wealth Manager backup file.');
-  for(const s of STORES){if(!o.stores[s]&&s!=='files')continue;if(s==='files'&&!o.stores.files)continue;await clearStore(s);await putMany(s,o.stores[s])}
-  if(!get('settings','main'))await saveSettings({});
+  if(!o||o.format!=='RWM-backup')throw new Error('Not a WealthSaathi 360 backup file. (Backups from the earlier Retirement Wealth Manager version are also accepted.)');
+  if(!o.stores||typeof o.stores!=='object')throw new Error('Backup has no data sections - it looks incomplete.');
+  if((o.v||1)>2)throw new Error('This backup was made by a newer version of the app (format '+o.v+'). Update the app before restoring it.');
+  const warnings=[];const counts={};
+  for(const k of Object.keys(o.stores)){const arr=o.stores[k];if(!Array.isArray(arr))throw new Error('Backup section "'+k+'" is damaged.');
+    if(!STORES.includes(k)){warnings.push('Unknown section "'+k+'" will be ignored.');continue}
+    const ids=new Set();for(const r of arr){if(!r||typeof r!=='object'||r.id==null)throw new Error('Backup section "'+k+'" has a record without an id - it is damaged.');if(ids.has(r.id))warnings.push('Duplicate id in "'+k+'" ('+r.id+'); the later copy will win.');ids.add(r.id)}
+    counts[k]=arr.length}
+  if(o.sha256){const h=await sha256hex(JSON.stringify(o.stores));if(h!==o.sha256)throw new Error('Integrity check failed - the backup file has been altered or damaged. Restore cancelled; your current data is untouched.')}
+  else warnings.push('This backup has no integrity checksum (made by an earlier version).');
+  if(!counts.settings&&!counts.members&&!counts.accounts)warnings.push('Backup contains no settings, members or accounts - double-check it is the right file.');
+  return{o,counts,warnings}
+}
+async function restoreBackup(txt,passphrase,pre){
+  const {o}=pre||await inspectBackup(txt,passphrase);
+  const snap={};for(const s of STORES)snap[s]=list(s).slice();   // in-memory rollback copy
+  try{for(const s of STORES){if(!o.stores[s]&&s!=='files')continue;if(s==='files'&&!o.stores.files)continue;await clearStore(s);await putMany(s,o.stores[s])}
+    if(!get('settings','main'))await saveSettings({})}
+  catch(e){for(const s of STORES){try{await clearStore(s);await putMany(s,snap[s])}catch(_){}}throw new Error('Restore failed ('+(e.message||e)+'). Your previous data was put back.')}
   return Object.keys(o.stores).length;
 }
 
 /* ===== Login / setup / lock UI ===== */
 let lockTimer=null;
-function authBox(inner){return '<div class="authwrap"><div class="authbox"><div style="font-size:1.4rem;font-weight:800;color:var(--pri2)">Retirement Wealth Manager</div><div class="muted small" style="margin-bottom:1rem">Private • Offline • Your data stays on this device</div>'+inner+'</div></div>'}
+function authBox(inner){return '<div class="authwrap"><div class="authbox"><div class="row" style="gap:.6rem">'+LOGO_HTML+'<div><div style="font-size:1.4rem;font-weight:800;color:var(--pri2)">WealthSaathi 360</div><div class="small" style="color:var(--pri);font-weight:600">'+TAGLINE+'</div></div></div><div class="muted small" style="margin:.5rem 0 1rem">Private • Offline • Your data stays on this device</div>'+inner+'</div></div>'}
 async function showAuth(){
   $('#shell').classList.add('hide');const root=$('#auth');root.classList.remove('hide');
   const a=await authRecord();
@@ -276,8 +306,8 @@ function recoveryScreen(root,rk,first){
   <div class="row" style="margin:.8rem 0"><button class="btn" id="rkd">Download as text file</button><button class="btn" id="rkp">Print</button></div>
   <label><input type="checkbox" id="rkc"> I have saved my Recovery Key safely</label><div style="margin-top:.8rem"><button class="btn primary" id="rkg" disabled style="width:100%">Continue to the app</button></div>`);
   $('#rkc').onchange=()=>$('#rkg').disabled=!$('#rkc').checked;
-  $('#rkd').onclick=()=>downloadFile('RetirementWealthManager-RecoveryKey.txt','Retirement Wealth Manager - Recovery Key\r\n\r\n'+rk+'\r\n\r\nKeep this safe. Anyone with this key and access to this device\'s data can reset the password.\r\n');
-  $('#rkp').onclick=()=>{const w=window.open('','_blank');if(w){w.document.write('<pre style="font-size:20px">Retirement Wealth Manager\nRecovery Key:\n\n'+esc(rk)+'</pre>');w.print()}else toast('Pop-up blocked - use the download button',true)};
+  $('#rkd').onclick=()=>downloadFile('WealthSaathi360-RecoveryKey.txt','WealthSaathi 360 - Recovery Key\r\n\r\n'+rk+'\r\n\r\nKeep this safe. Anyone with this key and access to this device\'s data can reset the password.\r\n');
+  $('#rkp').onclick=()=>{const w=window.open('','_blank');if(w){w.document.write('<pre style="font-size:20px">WealthSaathi 360\nRecovery Key:\n\n'+esc(rk)+'</pre>');w.print()}else toast('Pop-up blocked - use the download button',true)};
   $('#rkg').onclick=()=>enterApp();
 }
 function loginScreen(root,a){
@@ -767,7 +797,7 @@ function manualTxn(o){return{date:o.date,valueDate:null,desc:o.desc,orig:o.desc,
 /* kind: income | invest | tax | expense | neutral | transfer ; reg: register key the posted txn updates (null = bank ledger only) */
 const CAT_LIST=[
  // Regular income
- ['pension','Regular income','Monthly pension','income','pension','C'],['fampension','Regular income','Family pension','income','pension','C'],['salary','Regular income','Salary','income','otherinc','C'],
+ ['pension','Regular income','Monthly pension','income','pension','C'],['pension_arrears','Regular income','Pension arrears / revision','income','pension','C'],['fampension','Regular income','Family pension','income','pension','C'],['salary','Regular income','Salary','income','otherinc','C'],
  ['annuity','Regular income','Annuity','income','otherinc','C'],['rent_in','Regular income','Rental receipt','income','rent','C'],['othreg','Regular income','Other regular income','income','otherinc','C'],
  // Investment income
  ['int_fd','Investment income','Fixed deposit interest','income','interest','C'],['int_sb','Investment income','Savings account interest','income','interest','C'],['int_rd','Investment income','Recurring deposit interest','income','interest','C'],
@@ -784,7 +814,7 @@ const CAT_LIST=[
  ['electricity','Household & personal','Electricity','expense','expenses','D'],['water','Household & personal','Water','expense','expenses','D'],['telephone','Household & personal','Telephone / mobile','expense','expenses','D'],['internet','Household & personal','Internet','expense','expenses','D'],
  ['groceries','Household & personal','Groceries','expense','expenses','D'],['medical','Household & personal','Medical expenses','expense','expenses','D'],['ins_prem','Household & personal','Insurance premium (protection/health)','expense','insurance','D'],
  ['travel','Household & personal','Travel','expense','expenses','D'],['fuel','Household & personal','Fuel','expense','expenses','D'],['vehicle','Household & personal','Vehicle maintenance','expense','expenses','D'],['property','Household & personal','Property maintenance','expense','expenses','D'],
- ['shopping','Household & personal','Shopping','expense','expenses','D'],['donation','Household & personal','Donations','expense','expenses','D'],['exp_other','Household & personal','Other expenses','expense','expenses','D'],
+ ['shopping','Household & personal','Shopping & clothing','expense','expenses','D'],['dining','Household & personal','Food & dining (restaurants, food delivery)','expense','expenses','D'],['transport','Household & personal','Transport (cab, metro, bus, tolls, parking)','expense','expenses','D'],['entertainment','Household & personal','Entertainment & subscriptions','expense','expenses','D'],['education','Household & personal','Education & fees','expense','expenses','D'],['personal_care','Household & personal','Personal care, salon & fitness','expense','expenses','D'],['domestic','Household & personal','Domestic help & home services','expense','expenses','D'],['donation','Household & personal','Donations','expense','expenses','D'],['exp_other','Household & personal','Other expenses','expense','expenses','D'],
  // Banking
  ['atm','Banking','ATM withdrawal (cash in hand)','neutral',null,'D'],['cash_dep','Banking','Cash deposit','neutral',null,'C'],['cheque','Banking','Cheque payment/receipt (purpose not identified)','neutral',null,'*'],
  ['neft','Banking','NEFT (purpose not identified)','neutral',null,'*'],['rtgs','Banking','RTGS (purpose not identified)','neutral',null,'*'],['imps','Banking','IMPS (purpose not identified)','neutral',null,'*'],['upi','Banking','UPI (purpose not identified)','neutral',null,'*'],
@@ -803,6 +833,7 @@ const DICT=[
  ['tax_other','D',/\b(INCOME\s*TAX|CBDT|OLTAS|TIN[\s\-]?NSDL|ITNS|E-?PAY\s*TAX|DIRECT\s*TAX)\b/i,'medium','Income-tax payment narration'],
  ['tds_bank','D',/(TDS|TAX\s*DEDUCTED).{0,25}(INT|FD|TDR|FDR|DEPOSIT)|INT.{0,25}TDS|TDS\s*RECOVER/i,'high','TDS on deposit interest'],
  ['tds_bank','D',/\bTDS\b|TAX\s*DEDUCTED\s*AT\s*SOURCE/i,'medium','TDS in narration'],
+ ['pension_arrears','C',/(ARREAR|ARR\.?\s*OF).{0,25}(PENSION|PENSN|DA\b|DR\b|REVISION|PAY\s*COMM)|(PENSION|PENSN|DR\b|DEARNESS\s*RELIEF).{0,25}(ARREAR|ARRS?\b)/i,'medium','Pension arrears narration'],
  ['fampension','C',/FAMILY\s*PENSION|FAM\.?\s*PENSION/i,'medium','Family pension narration'],
  ['pension','C',/PENSION|PENSN|\bPPO\b|CPPC|PENSIONER/i,'medium','Pension narration'],
  ['annuity','C',/ANNUITY|JEEVAN\s*AKSHAY/i,'medium','Annuity narration'],
@@ -810,7 +841,7 @@ const DICT=[
  ['rent_in','C',/\bRENT\b|RENTAL|LEASE\s*RENT|TENANT/i,'medium','Rent narration'],
  ['mf_idcw','C',/\bIDCW\b|INCOME\s*DISTRIBUTION|MF\s*DIVIDEND/i,'medium','IDCW narration'],
  ['dividend','C',/\bDIV\b|DIVIDEND|DIV[\s\-]\w/i,'medium','Dividend narration (verify issuer)'],
- ['bond_coupon','C',/COUPON|BOND\s*INT|NCD\s*INT|DEBENTURE\s*INT|SGB\s*INT|SOVEREIGN\s*GOLD|G[\s\-]?SEC\s*INT/i,'medium','Bond coupon narration'],
+ ['bond_coupon','C',/COUPON|BOND\s*INT|NCD\s*INT|DEBENTURE\s*INT|SGB\s*INT|SOVEREIGN\s*GOLD|G[\s\-]?SEC\s*INT|RBI\s*(FLOATING|BOND|FRSB)|FRSB|GOVT?\.?\s*SEC\w*\s*INT|TAX[\s\-]?FREE\s*BOND/i,'medium','Bond coupon narration'],
  ['int_fd','C',/\b(TDR|FDR|FD|TD|TERM\s*DEP\w*)\b.{0,15}\bINT|INT.{0,20}\b(TDR|FDR|FD|TERM\s*DEP)\b/i,'medium','Deposit interest narration'],
  ['int_rd','C',/\bRD\b.{0,15}\bINT|RECURRING.{0,15}INT|INT.{0,15}\bRD\b/i,'medium','RD interest narration'],
  ['int_sb','C',/\b(SB|SAV\w*)\s*INT|INT\.?\s*(PD|PAID|CR|CREDIT)|INTEREST\s*(PAID|CREDIT|CR)\b|CREDIT\s*INTEREST|INT\s*ON\s*(SB|SAV)/i,'medium','Bank-generated interest narration'],
@@ -829,18 +860,24 @@ const DICT=[
  ['loan_emi','D',/\bEMI\b|LOAN\s*(REPAY|INST|A\/?C|PAYMENT)|HOME\s*LOAN|HOUSING\s*FIN|LIC\s*HOUSING|BAJAJ\s*FIN|TATA\s*CAPITAL|INSTALMENT|INSTALLMENT|LAMF/i,'medium','Loan instalment narration'],
  ['ins_prem','D',/\bLIC\b|LIFE\s*INS|INSURANCE|\bPREMIUM\b|HDFC\s*LIFE|ICICI\s*PRU\s*LIFE|SBI\s*LIFE|MAX\s*LIFE|BAJAJ\s*ALLIANZ|TATA\s*AIA|STAR\s*HEALTH|NIVA\s*BUPA|CARE\s*HEALTH|NEW\s*INDIA\s*ASSUR|UNITED\s*INDIA|NATIONAL\s*INSUR|ORIENTAL\s*INS|POLICYBAZAAR|ACKO|DIGIT\s*INS|ASSURANCE|MEDICLAIM/i,'medium','Insurance premium narration'],
  ['cc_pay','D',/CREDIT\s*CARD|\bCC\s*(PAY|PAYMENT|BILL)|\bCRED\b|CARD\s*PAYMENT|BILLDESK.{0,10}CARD|SBI\s*CARD|HDFC\s*CARD|ICICI\s*CARD|AXIS\s*CARD|AMEX|AMERICAN\s*EXPRESS|CARDS?\s*(BILL|PAY)/i,'medium','Credit card payment narration'],
+ ['education','D',/SCHOOL|COLLEGE|UNIVERSITY|TUITION|COACHING|ACADEMY|SCHOOL\s*FEE|COLLEGE\s*FEE|UDEMY|COURSERA|BYJU|UNACADEMY|\bCBSE\b|\bNIOS\b|EXAM\s*FEE|\bTUTION/i,'medium','Education merchant'],
  ['bank_chg','D',/\b(SMS|ATM|DEBIT\s*CARD|MIN(IMUM)?\s*BAL|NON[\s\-]?MAINT|LOCKER|CGST|SGST|IGST|GST\s*ON|SERVICE\s*CH|CHEQUE\s*BOOK|STOP\s*PAYMENT|FOLIO\s*CH)\b.{0,30}(CHG|CHARGE|FEE|ANNUAL|RENT|CH\b)|\b(CGST|SGST|IGST)\b|MIN\s*BAL\w*\s*(CHG|CH|PENALTY)|SMS\s*(ALERT|CH)/i,'high','Bank-generated charge'],
  ['bank_chg','D',/\bCHG\b|CHARGES\b|\bFEES?\b|COMMISSION|PROCESSING\s*FEE|ANNUAL\s*FEE/i,'medium','Charges narration'],
  ['cash_dep','C',/CASH\s*DEP|BY\s*CASH|\bCDM\b|CASH\s*DEPOSIT/i,'high','Cash deposit narration'],
  ['atm','D',/\bATM\b|\bATW\b|\bNFS\b|CASH\s*WDL|CASH\s*WITHDRAW|\bEAW\b|ATM-?CASH|SELF\s*(CHQ|CHEQUE)|CHQ\s*SELF/i,'high','ATM / cash withdrawal narration'],
  ['electricity','D',/ELECTRIC|BESCOM|MSEB|MSEDCL|TNEB|TANGEDCO|\bBSES\b|TATA\s*POWER|DHBVN|UHBVN|ADANI\s*ELEC|TORRENT\s*POWER|UPPCL|PSPCL|KSEB|\bCESC\b|NPCL|JVVNL|WBSEDCL|APSPDCL|TSSPDCL|POWER\s*(CORP|BILL|SUPPLY)|VIDYUT|BIJLI/i,'medium','Electricity biller'],
  ['water','D',/WATER\s*(BILL|BOARD|SUPPLY|TAX)|JAL\s*(BOARD|NIGAM)|BWSSB|HMWSSB|\bDJB\b|SEWERAGE/i,'medium','Water biller'],
+ ['transport','D',/\bUBER\b|\bOLA\b|OLACABS|RAPIDO|MERU\s*CAB|BLUSMART|\bMETRO\b|\bDMRC\b|BMRC|\bBMTC\b|\bBEST\s*BUS|\bDTC\b|FASTAG|NHAI|\bTOLL\b|PARKING|AUTO\s*RICKSHAW|TAXI|CAB\s*SERVICE|NAMMA\s*YATRI|KSRTC|MSRTC|\bRSRTC\b|BUS\s*PASS|NCMC|DELHI\s*METRO/i,'medium','Local transport / toll merchant'],
  ['internet','D',/BROADBAND|FIBER|FIBRE|ACT\s*FIBERNET|HATHWAY|JIOFIBER|XSTREAM|INTERNET|WIFI/i,'medium','Internet provider'],
  ['telephone','D',/AIRTEL|\bJIO\b|VODAFONE|\bVI\b|\bBSNL\b|MTNL|RECHARGE|POSTPAID|MOBILE\s*BILL|TELECOM/i,'medium','Telecom provider'],
+ ['dining','D',/SWIGGY(?!\s*INSTAMART)|ZOMATO|DOMINO|PIZZA|MCDONALD|\bKFC\b|BURGER|RESTAURANT|\bCAFE\b|CAFETERIA|STARBUCKS|BARBEQUE|HALDIRAM|BIKANERVALA|SAGAR\s*RATNA|BAKERY|SWEETS|DHABA|\bBISTRO\b|FOOD\s*COURT|EATFIT|FAASOS|BEHROUZ|SUBWAY|CHAI\s*POINT|CAFE\s*COFFEE\s*DAY|\bCCD\b|DUNKIN|FOODPANDA|DINEOUT|EAZYDINER|CANTEEN|\bMESS\b|TIFFIN/i,'medium','Food / restaurant merchant'],
+ ['entertainment','D',/NETFLIX|HOTSTAR|PRIME\s*VIDEO|AMAZON\s*PRIME|SPOTIFY|YOUTUBE\s*(PREMIUM|MUSIC)|SONYLIV|ZEE5|JIOCINEMA|BOOKMYSHOW|\bPVR\b|\bINOX\b|GAANA|APPLE\.?\s*COM\/?BILL|ITUNES|GOOGLE\s*(PLAY|ONE|STORAGE)|ICLOUD|MICROSOFT\s*365|\bCINEMA\b|MULTIPLEX|CLUB\s*MEMBERSHIP|\bGAMING\b|\bSUBSCRIPTION\b/i,'medium','Entertainment / subscription merchant'],
+ ['personal_care','D',/SALON|PARLOUR|PARLOR|BARBER|SPA\b|\bGYM\b|FITNESS|CULT\.?FIT|URBAN\s*COMPANY|URBANCLAP|YOGA|HAIR|BEAUTY|WELLNESS\s*CENTRE/i,'medium','Personal care / fitness merchant'],
+ ['domestic','D',/\bMAID\b|\bCOOK\b|DRIVER\s*SALARY|SERVANT|HOUSE\s*HELP|NANNY|CARETAKER|WATCHMAN|LAUNDRY|DRY\s*CLEAN|GAS\s*(CYLINDER|AGENCY)|INDANE|HP\s*GAS|BHARATGAS|LPG|\bDTH\b|TATA\s*(SKY|PLAY)|DISH\s*TV/i,'medium','Domestic help / home service'],
  ['groceries','D',/BIGBASKET|BB\s*DAILY|GROFERS|BLINKIT|ZEPTO|DMART|AVENUE\s*SUPER|RELIANCE\s*(FRESH|SMART)|MORE\s*RETAIL|SUPERMARKET|GROCER|KIRANA|PROVISION|\bMILK\b|DAIRY|VEGETABLE|INSTAMART|NATURES\s*BASKET|SPENCER/i,'medium','Grocery merchant'],
  ['medical','D',/HOSPITAL|PHARMA|MEDICAL|MEDICOS|CHEMIST|APOLLO|MEDPLUS|\b1MG\b|PHARMEASY|CLINIC|DIAGNOSTIC|PATH\s*LAB|\bLAB\b|NURSING|DOCTOR|HEALTHCARE|DENTAL|EYE\s*CARE|OPTICAL|FORTIS|MAX\s*HEALTH|MEDANTA/i,'medium','Medical merchant'],
  ['fuel','D',/PETROL|FUEL|\bIOCL\b|INDIAN\s*OIL|\bBPCL\b|\bHPCL\b|HP\s*PETRO|BHARAT\s*PETRO|\bSHELL\b|NAYARA|FILLING\s*STATION|DIESEL|\bCNG\b/i,'medium','Fuel merchant'],
- ['travel','D',/IRCTC|MAKEMYTRIP|\bMMT\b|INDIGO|AIR\s*INDIA|SPICEJET|VISTARA|\bUBER\b|\bOLA\b|REDBUS|YATRA|GOIBIBO|CLEARTRIP|RAILWAY|\bMETRO\b|FASTAG|NHAI|\bTOLL\b|TRAVEL|TOURS|HOTEL|RESORT|\bOYO\b|AIRLINES/i,'medium','Travel merchant'],
+ ['travel','D',/IRCTC|MAKEMYTRIP|\bMMT\b|INDIGO|AIR\s*INDIA|SPICEJET|VISTARA|REDBUS|YATRA|GOIBIBO|CLEARTRIP|RAILWAY|TRAVEL|TOURS|HOTEL|RESORT|\bOYO\b|AIRLINES/i,'medium','Travel merchant'],
  ['vehicle','D',/SERVICE\s*CEN|MARUTI|HYUNDAI|TYRE|GARAGE|AUTOMOBILE|\bMOTORS\b|CAR\s*WASH|HONDA|TOYOTA|\bRTO\b|VEHICLE|BATTERY|AUTO\s*(PARTS|CARE)/i,'medium','Vehicle service'],
  ['property','D',/SOCIETY|\bRWA\b|MAINTENANCE|PROPERTY\s*TAX|HOUSE\s*TAX|MUNICIPAL|PLUMB|ELECTRICIAN|APARTMENT|APPARTMENT|HOME\s*REPAIR|PAINT|CARPENTER|PEST\s*CONTROL|ASSOCIATION|NAGAR\s*NIGAM/i,'medium','Property maintenance'],
  ['shopping','D',/AMAZON|FLIPKART|MYNTRA|AJIO|MEESHO|NYKAA|RELIANCE\s*DIGITAL|CROMA|TATA\s*CLIQ|SNAPDEAL|DECATHLON|LIFESTYLE|SHOPPERS\s*STOP|WESTSIDE|PANTALOON|\bMALL\b/i,'medium','Shopping merchant'],
@@ -914,10 +951,12 @@ function classifyOne(t,ctx){
     else if(c!==best.cat&&cats[c]&&best.conf!=='high'){best={cat:c,conf:'medium',reasons:['Matches earlier approved transactions classified as '+cats[c].name]}}}}
   // FD association
   if(['int_fd','fd_mat','fd_create','tds_bank'].includes(best.cat)&&ctx.fds){const fd=matchFD(t,best.cat,ctx.fds);if(fd){t.fdId=fd.id;best.reasons.push('Matches FD '+(fd.fdNo||fd.id.slice(-4)));if(best.conf!=='high'&&best.cat!=='tds_bank')best.conf='high'}}
+  if(INVEST_VERIFY.has(best.cat)&&best.conf==='high'&&!best.rule){best.conf='medium';best.reasons.push('Investment transaction: verify against the contract note / statement before posting')}
   t.category=best.cat;t.confidence=best.conf;t.reason=best.reasons.join('; ');t.ruleId=best.rule||null;
   if(best.conf==='low'&&best.cat!=='uncat')t.reason+=' (low confidence - choose manually)';
   return t;
 }
+const INVEST_VERIFY=new Set(['share_buy','share_sell','mf_sip','mf_buy','mf_red','bond_buy','bond_mat','ins_invest','inv_txn','inv_other']);
 function buildHistory(){const h={};for(const t of list('txns')){if(!t.category||t.status==='rejected')continue;const k=normKey(t.desc)+'|'+(t.credit>0?'C':'D');if(!normKey(t.desc))continue;(h[k]=h[k]||new Map()).set(t.category,(h[k].get(t.category)||0)+1)}return h}
 function classifyBatch(txns,accountId){
   const posted=list('txns');const recur=recurrenceIndex(posted.concat(txns));
@@ -998,7 +1037,7 @@ const REG={
  mftx:{title:'Mutual fund transaction register',fields:[F.date,{k:'scheme',l:'Scheme / fund house',t:'text'},{k:'kind',l:'Type',t:'sel',o:['SIP','Purchase','Redemption']},{k:'amount',l:'Amount',t:'amt',req:1},{k:'units',l:'Units',t:'num'},{k:'nav',l:'NAV',t:'num'},{k:'folio',l:'Folio',t:'text'},F.acc,F.notes],cols:['date','scheme','kind','amount','units','nav','accountId'],sum:['amount']},
  sharetx:{title:'Share transaction register',fields:[F.date,{k:'security',l:'Security',t:'text'},{k:'kind',l:'Type',t:'sel',o:['Buy','Sell','Broker fund transfer']},{k:'amount',l:'Amount',t:'amt',req:1},{k:'qty',l:'Quantity',t:'num'},{k:'price',l:'Price',t:'num'},F.acc,F.notes],cols:['date','security','kind','amount','qty','price','accountId'],sum:['amount']},
  insurance:{title:'Insurance register',fields:[F.date,{k:'insurer',l:'Insurer',t:'text'},{k:'policy',l:'Policy no.',t:'text'},{k:'kind',l:'Type',t:'sel',o:['Protection / health','Investment-linked']},{k:'amount',l:'Premium',t:'amt',req:1},F.acc,F.notes],cols:['date','insurer','policy','kind','amount','accountId'],sum:['amount']},
- expenses:{title:'Expense register',fields:[F.date,{k:'category',l:'Category',t:'text'},{k:'amount',l:'Amount',t:'amt',req:1},{k:'desc',l:'Description',t:'text'},F.acc],cols:['date','category','amount','desc','accountId'],sum:['amount']},
+ expenses:{title:'Expense register',fields:[F.date,{k:'category',l:'Category',t:'text',list:'exphead'},{k:'amount',l:'Amount',t:'amt',req:1},{k:'desc',l:'Description',t:'text'},F.acc],cols:['date','category','amount','desc','accountId'],sum:['amount']},
  loans:{title:'Loan & credit card payments',fields:[F.date,{k:'lender',l:'Lender / card',t:'text'},{k:'kind',l:'Type',t:'sel',o:['Loan instalment','Credit card payment']},{k:'amount',l:'Amount',t:'amt',req:1},F.acc,F.notes],cols:['date','lender','kind','amount','accountId'],sum:['amount']},
  otherinc:{title:'Other income register (salary / annuity / other)',fields:[F.date,{k:'kind',l:'Type',t:'sel',o:['Salary','Annuity','Other regular income','Other investment income','Other']},{k:'source',l:'Source',t:'text'},F.gross,F.tds,F.net,F.acc,F.notes],cols:['date','kind','source','gross','tds','net','accountId'],sum:['gross','tds','net']},
  investtx:{title:'Other investment transactions',fields:[F.date,{k:'instrument',l:'Instrument',t:'text'},{k:'kind',l:'Type',t:'sel',o:['Bond purchase','Bond maturity','Small-savings / retirement scheme','Other investment']},{k:'amount',l:'Amount',t:'amt',req:1},F.acc,F.notes],cols:['date','instrument','kind','amount','accountId'],sum:['amount']},
@@ -1018,7 +1057,7 @@ async function postToRegister(t){
   let row=null,reg=c.reg;const undo={};
   if(reg==='fds'){return await postFD(t,c)}
   switch(reg){
-   case 'pension':row={...base,kind:t.category==='fampension'?'Family pension':'Pension',source:hintName(t),gross:null,tds:null,net:t.credit};break;
+   case 'pension':row={...base,kind:t.category==='fampension'?'Family pension':t.category==='pension_arrears'?'Arrears':'Pension',source:hintName(t),gross:null,tds:null,net:t.credit};break;
    case 'otherinc':row={...base,kind:t.category==='salary'?'Salary':t.category==='annuity'?'Annuity':t.category==='inv_other'?'Other investment income':'Other regular income',source:hintName(t),gross:null,tds:null,net:t.credit};if(c.custom)row.kind=c.name;break;
    case 'rent':row={...base,property:'',tenant:hintName(t),gross:null,tds:null,net:t.credit};break;
    case 'interest':row={...base,kind:t.category==='int_fd'?'FD interest':t.category==='int_rd'?'RD interest':'Savings interest',issuer:acc.bank||'',fdId:t.fdId||'',gross:null,tds:null,net:t.credit};
@@ -1052,7 +1091,9 @@ async function postFD(t,c){
     let fd=t.fdId&&get('fds',t.fdId)||matchFD(t,'fd_mat',fds);
     if(fd){out.undo.mat={id:fd.id,status:fd.status,maturityTxnId:fd.maturityTxnId||null,maturityReceived:fd.maturityReceived||null,interestReceived:fd.interestReceived||0};
       fd.maturityTxnId=t.id;fd.maturityReceived=t.credit;if(fd.status==='active')fd.status='matured';
-      if(fd.principal&&t.credit>fd.principal&&(!fd.interestPayout||fd.interestPayout==='cumulative')){fd.interestReceived=r2((fd.interestReceived||0)+(t.credit-fd.principal))}
+      if(fd.principal&&t.credit>fd.principal&&(!fd.interestPayout||fd.interestPayout==='cumulative')){const ip=r2(t.credit-fd.principal);fd.interestReceived=r2((fd.interestReceived||0)+ip);
+        // principal vs interest split: the interest part is recorded in the interest register (net; gross/TDS to be confirmed from the FD certificate / 26AS)
+        const ir={id:uid(),date:t.date,fy:fyOf(t.date),kind:'FD interest',issuer:fd.bank||'',fdId:fd.id,gross:null,tds:null,net:ip,accountId:t.accountId,txnId:t.id,src:'bank',notes:'Interest part of FD maturity credit (credit '+fmt(t.credit)+' less principal '+fmt(fd.principal)+'). Maturity credit may be net of TDS — confirm gross and TDS from the FD interest certificate / Form 26AS.'};await put('interest',ir);out.undo.matInterestId=ir.id}
       await put('fds',fd)}
     else{fd={id:uid(),bank:acc.bank||'',accountId:t.accountId,fdNo:'',principal:null,startDate:'',maturityDate:t.date,status:'matured',maturityTxnId:t.id,maturityReceived:t.credit,needsDetails:true,src:'bank',notes:'Maturity credit found in bank statement; original FD not in register - add principal and start date so interest can be computed.'};out.undo.created=true;await put('fds',fd)}
     // if a creation debit already exists nearby -> renewal
@@ -1066,6 +1107,7 @@ async function unpost(t){
   if(p.reg==='fds'){
     if(u.created&&p.id)await del('fds',p.id);
     if(u.link){const f=get('fds',u.link.id);if(f){f.createTxnId=u.link.createTxnId;await put('fds',f)}}
+    if(u.matInterestId&&get('interest',u.matInterestId))await del('interest',u.matInterestId);
     if(u.mat){const f=get('fds',u.mat.id);if(f){f.status=u.mat.status;f.maturityTxnId=u.mat.maturityTxnId;f.maturityReceived=u.mat.maturityReceived;f.interestReceived=u.mat.interestReceived;await put('fds',f)}}
     if(u.renewal){for(const id of [u.renewal.oldId,u.renewal.newId].filter(Boolean)){const f=get('fds',id);if(f){delete f.renewedToId;delete f.renewedFromId;if(f.status==='renewed')f.status=u.renewal.prevStatus||'matured';await put('fds',f)}}}
   }else{
@@ -1126,7 +1168,7 @@ const NAV=[['Overview',[['home','Dashboard']]],
  ['Tax & reports',[['taxrec','Tax reconciliation'],['docs','Other documents (26AS, CAS…)'],['reports','Reports']]],
  ['Setup',[['rules','Rules & categories'],['settings','Settings & security']]]];
 function buildNav(){
-  $('#nav').innerHTML='<div class="brand">🏦 Retirement Wealth Manager</div>'+NAV.map(([s,items])=>'<div class="sec">'+s+'</div>'+items.map(([id,l])=>'<a data-act="nav" data-to="'+id+'" id="nv-'+id.replace('/','-')+'">'+esc(l)+'</a>').join('')).join('')+'<div class="sec">Session</div><a data-act="lock">🔒 Lock now</a><a data-act="logout">Sign out</a>';
+  $('#nav').innerHTML='<div class="brand">'+LOGO_HTML+'<div>WealthSaathi 360<div class="tag">'+TAGLINE+'</div></div></div>'+NAV.map(([s,items])=>'<div class="sec">'+s+'</div>'+items.map(([id,l])=>'<a data-act="nav" data-to="'+id+'" id="nv-'+id.replace('/','-')+'">'+esc(l)+'</a>').join('')).join('')+'<div class="sec">Session</div><a data-act="lock">🔒 Lock now</a><a data-act="logout">Sign out</a>';
 }
 ACT.nav=b=>{location.hash='#/'+b.dataset.to;$('#nav').classList.remove('open')};
 ACT.lock=()=>lockApp();ACT.logout=()=>lockApp();
@@ -1243,6 +1285,7 @@ function fieldInput(f,v){const id='rf-'+f.k;v=v==null?'':v;
   if(f.t==='member')return`<select id="${id}">${list('members').map(m=>`<option value="${m.id}"${m.id===v?' selected':''}>${esc(m.name)}</option>`).join('')}</select>`;
   if(f.t==='date')return`<input type="date" id="${id}" value="${esc(v)}">`;
   if(f.t==='amt'||f.t==='num')return`<input type="number" step="${f.t==='amt'?'0.01':'0.001'}" id="${id}" value="${esc(v)}">`;
+  if(f.list==='exphead')return`<input type="text" id="${id}" list="dl-exphead" value="${esc(v)}" data-help="Choose or type the expense head, such as Food and dining, Groceries, Transport and fuel, Medical, Education, Entertainment or Utilities."><datalist id="dl-exphead">${(typeof EXPCATS!=='undefined'?EXPCATS:[]).map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist>`;
   return`<input type="text" id="${id}" value="${esc(v)}">`}
 ACT.regedit=b=>{const key=b.dataset.reg,R=REG[key];const r=b.dataset.id?get(key,b.dataset.id):{};
   const m=modal(`<h3>${r.id?'Edit':'Add'} — ${esc(R.title)}</h3>${r.txnId?'<div class="alert a-info small">This entry was created from a bank transaction. Editing here changes the register only; the bank ledger record is unchanged.</div>':''}<div class="grid g2">${R.fields.map(f=>`<div class="fld"><label class="f">${esc(f.l)}${f.req?' *':''}</label>${fieldInput(f,r[f.k])}</div>`).join('')}</div>
@@ -1277,13 +1320,15 @@ CHG.setlock=async b=>{await saveSettings({autoLockMin:Math.max(0,+b.value||0)});
 CHG.setfont=async b=>{await saveSettings({fontScale:+b.value})};CHG.setdate=async b=>{await saveSettings({dateOrder:b.value});toast('Saved')};CHG.setkeep=async b=>{await saveSettings({keepSource:b.checked})};
 ACT.chpw=()=>{const m=modal(`<h3>Change password</h3><div class="fld"><label class="f">Current password</label><input type="password" id="cp0"></div><div class="fld"><label class="f">New password (min 8)</label><input type="password" id="cp1"></div><div class="fld"><label class="f">Confirm new password</label><input type="password" id="cp2"></div><div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="cpgo">Change</button></div>`);
   $('#cpgo').onclick=async()=>{const n=$('#cp1').value;if(n.length<8||pwStrength(n)<2)return toast('Choose a stronger password',true);if(n!==$('#cp2').value)return toast('Passwords do not match',true);try{await authChange($('#cp0').value,n);closeModal();toast('Password changed')}catch(e){toast(e.message,true)}}};
-ACT.newrk=async()=>{const p=await promptBox('New Recovery Key','Enter your password to confirm','','password');if(!p)return;try{const rk=await authNewRecovery(p);modal(`<h3>New Recovery Key</h3><div class="alert a-warn">The old key no longer works. Save this one now — it is shown only once.</div><div class="mono" style="font-size:1.2rem;font-weight:700;text-align:center;user-select:all;padding:.6rem;background:#f3f6f8;border-radius:8px">${esc(rk)}</div><div class="row" style="margin-top:.8rem;justify-content:flex-end"><button class="btn" id="rkdl">Download</button><button class="btn primary" onclick="closeModal()">Done</button></div>`,{sticky:true});$('#rkdl').onclick=()=>downloadFile('RWM-RecoveryKey.txt','Retirement Wealth Manager recovery key: '+rk)}catch(e){toast(e.message,true)}};
+ACT.newrk=async()=>{const p=await promptBox('New Recovery Key','Enter your password to confirm','','password');if(!p)return;try{const rk=await authNewRecovery(p);modal(`<h3>New Recovery Key</h3><div class="alert a-warn">The old key no longer works. Save this one now — it is shown only once.</div><div class="mono" style="font-size:1.2rem;font-weight:700;text-align:center;user-select:all;padding:.6rem;background:#f3f6f8;border-radius:8px">${esc(rk)}</div><div class="row" style="margin-top:.8rem;justify-content:flex-end"><button class="btn" id="rkdl">Download</button><button class="btn primary" onclick="closeModal()">Done</button></div>`,{sticky:true});$('#rkdl').onclick=()=>downloadFile('RWM-RecoveryKey.txt','WealthSaathi 360 recovery key: '+rk)}catch(e){toast(e.message,true)}};
 ACT.toggleenc=async()=>{const a=await authRecord();if(!await confirmBox(a.enc?'Turn OFF encryption? Your data will be stored unencrypted on this device (the login screen still protects the app, but not the raw browser storage).':'Turn ON encryption for all stored data?','Yes'))return;toast('Working…');await authSetEncryption(!a.enc);toast('Done');route()};
 ACT.backup=async()=>{let pass=null;if($('#bk-enc').checked){pass=await promptBox('Backup passphrase','Choose a passphrase to protect this backup (you will need it to restore)','','password');if(!pass)return}
-  const txt=await makeBackup($('#bk-files').checked,pass);downloadFile('RWM-backup-'+new Date().toISOString().slice(0,10)+'.rwm',txt,'application/json');toast('Backup downloaded')};
+  const txt=await makeBackup($('#bk-files').checked,pass);downloadFile('WealthSaathi360-backup-'+new Date().toISOString().slice(0,10)+'.rwm',txt,'application/json');toast('Backup downloaded')};
 CHG.restore=async b=>{const f=b.files[0];if(!f)return;const txt=await f.text();let pass=null;if(/RWM-backup-enc/.test(txt.slice(0,80))){pass=await promptBox('Passphrase','Enter the passphrase of this backup','','password');if(!pass)return}
-  if(!await confirmBox('Restoring REPLACES all current data on this device with the backup. Continue?','Restore',true))return;
-  try{const n=await restoreBackup(txt,pass);toast('Restored '+n+' data sets');route()}catch(e){toast(e.message,true)}};
+  let pre;try{pre=await inspectBackup(txt,pass)}catch(e){b.value='';return toast(e.message,true)}
+  const lbl=Object.entries(pre.counts).filter(([k,v])=>v).map(([k,v])=>k+': '+v).join(', ')||'no records';
+  if(!await confirmBox('Backup dated '+String(pre.o.date||'unknown').slice(0,10)+' passed the checks.\n\nIt contains — '+lbl+'.'+(pre.warnings.length?'\n\nNotes: '+pre.warnings.join(' '):'')+'\n\nRestoring REPLACES all current data on this device. Tip: download a fresh backup of the current data first. Continue?','Restore',true)){b.value='';return}
+  try{const n=await restoreBackup(txt,pass,pre);toast('Restored '+n+' data sets');route()}catch(e){toast(e.message,true)}};
 ACT.wipe=async()=>{if(!await confirmBox('This permanently deletes every account, transaction and register on this device. Your login is kept. Make a backup first.\n\nContinue?','Delete everything',true))return;const t=await promptBox('Type DELETE to confirm','Confirmation');if(t!=='DELETE')return;for(const s of STORES)await clearStore(s);await saveSettings({});await ensureDefaults();toast('All data deleted');go('home')};
 
 /* ===== Module 32: five-step bank statement import wizard ===== */
@@ -1431,12 +1476,17 @@ function visibleItems(){
     if(f.cat!=='all'&&t.category!==f.cat)return false;if(q&&!(t.desc.toLowerCase().includes(q)||String(t.debit).includes(q)||String(t.credit).includes(q)))return false;return true})
 }
 const catSelect=(sel,cls,attrs)=>{const cats=allCats();const groups={};Object.values(cats).forEach(c=>(groups[c.group]=groups[c.group]||[]).push(c));return`<select class="${cls||''}" ${attrs||''}>${Object.entries(groups).map(([g,a])=>`<optgroup label="${esc(g)}">${a.map(c=>`<option value="${c.id}"${c.id===sel?' selected':''}>${esc(c.name)}</option>`).join('')}</optgroup>`).join('')}</select>`};
+function headSummary(it){const cats=allCats();const g={};for(const t of it){if(t.skip||!t.debit)continue;const c=cats[t.category];if(!c||c.kind!=='expense')continue;const k=c.id;g[k]=g[k]||{n:0,a:0,name:c.name.replace(/ \(.*\)$/,'')};g[k].n++;g[k].a+=t.debit}
+  const e=Object.entries(g).sort((a,b)=>b[1].a-a[1].a);if(!e.length)return'';
+  return`<div class="card" style="padding:.6rem;margin:.5rem 0"><b>Expenses found, by head</b> <span class="small muted">— read from each narration; tap a head to review only those lines. Nothing is posted until you approve.</span><div class="row" style="flex-wrap:wrap;gap:.4rem;margin-top:.4rem">${e.map(([k,v])=>`<button class="btn sm" data-act="wzheadf" data-cat="${k}">${esc(v.name)}: ${inr(v.a)} <span class="muted">(${v.n})</span></button>`).join('')}<button class="btn sm" data-act="wzheadf" data-cat="all">Show all</button></div></div>`}
+ACT.wzheadf=b=>{const f=WZ().filters;f.cat=b.dataset.cat;f.page=0;wzTable();const t=$('#wz-table');if(t)t.scrollIntoView({behavior:'smooth'})};
 function wz4(){
   const w=WZ(),it=w.items,ex=w.ex,m=ex.meta||{};const cats=allCats();
   const cnt=f=>it.filter(f).length;const approved=cnt(t=>t.status==='approved');
   const cr=sumBy(it.filter(t=>!t.skip),t=>t.credit),dr=sumBy(it.filter(t=>!t.skip),t=>t.debit);
   wzBody(`<div class="grid g4">${kpi('Transactions extracted',it.length)}${kpi('Total credits',inr(cr))}${kpi('Total debits',inr(dr))}${kpi('Opening → Closing',inr(m.opening)+' → '+inr(m.closing))}
    ${kpi('Classified (high / medium)',cnt(t=>t.confidence==='high')+' / '+cnt(t=>t.confidence==='medium'))}${kpi('Unclassified',cnt(t=>t.category==='uncat'),'low confidence: '+cnt(t=>t.confidence==='low'))}${kpi('Possible duplicates',cnt(t=>t.dup),'exact: '+cnt(t=>t.dup&&t.dup.level==='exact'))}${kpi('Need review',cnt(t=>t.status==='pending'&&t.confidence!=='high'),'approved: '+approved)}</div>
+  ${headSummary(it)}
   <div class="row" style="margin:.5rem 0">Statement reconciliation: ${reconBadge((ex.recon||{}).status)}</div>
   <div class="card" style="padding:.6rem"><div class="row">
    <select data-chg="wzf" data-k="conf" style="width:auto">${opt([['all','All confidence'],['high','High'],['medium','Medium'],['low','Low']],w.filters.conf)}</select>
@@ -1914,8 +1964,8 @@ const DEFAULT_RULES={
  note:'Starter values entered from the published rules for these years. Slabs and rates change by Finance Act — verify against the Income Tax Department / your CA and edit under Tax rules before relying on any figure.',
  years:{'2025-26':null,'2026-27':null},
  base:{
-  new:{slabs:{all:NEWSLAB},std:75000,rebateLimit:1200000,rebateMax:60000,allowDeductions:false},
-  old:{slabs:{general:[[250000,0],[500000,5],[1000000,20],[Infinity,30]],senior:[[300000,0],[500000,5],[1000000,20],[Infinity,30]],super:[[500000,0],[1000000,20],[Infinity,30]]},std:50000,rebateLimit:500000,rebateMax:12500,allowDeductions:true},
+  new:{slabs:{all:NEWSLAB},std:75000,rebateLimit:1200000,rebateMax:60000,allowDeductions:false,rebateOnSpecial:false},
+  old:{slabs:{general:[[250000,0],[500000,5],[1000000,20],[Infinity,30]],senior:[[300000,0],[500000,5],[1000000,20],[Infinity,30]],super:[[500000,0],[1000000,20],[Infinity,30]]},std:50000,rebateLimit:500000,rebateMax:12500,allowDeductions:true,rebateOnSpecial:true},
   surcharge:[[5000000,0],[10000000,10],[20000000,15],[50000000,25],[Infinity,37]],surchargeNewCap:25,surchargeCgCap:15,cess:4,
   cg:{stcgEquity:20,ltcgEquity:12.5,ltcgEquityExempt:125000,ltcgOther:12.5,equityMonths:12,otherMonths:24,debtPreAprilMonths:24,debtCutoff:'2023-04-01',grandfatherDate:'2018-02-01'},
   ded:{c80:150000,d80Self:25000,d80Senior:50000,ttb:50000,tta:10000,houseStdPct:30,houseInterestCapSelf:200000},
@@ -1927,7 +1977,7 @@ function mergeDeep(a,b){if(Array.isArray(b)||typeof b!=='object'||b===null)retur
 function slabTax(inc,slabs){let prev=0,t=0;for(const [lim,rate] of slabs){if(inc>prev){t+=(Math.min(inc,lim)-prev)*rate/100}prev=lim;if(inc<=lim)break}return t}
 function ageAt(dob,fy){if(!dob)return null;const end=(+fy.slice(0,4)+1)+'-03-31';return Math.floor(yrs(dob,end))}
 /* capital gains from lots + manual entries, for a FY (or 'all') */
-function capGains(fy,R){
+function capGains(fy,R,mid){
   const rules=R||getRules(fy==='all'?curFY():fy).rules,c=rules.cg;const rows=[];const warn=[];
   for(const kind of ['share','mf']){const b=buildLots(kind);warn.push(...b.warn);
     for(const r of b.realised){if(fy!=='all'&&fyOf(r.sellDate)!==fy)continue;
@@ -1939,10 +1989,11 @@ function capGains(fy,R){
         if(eq){cls='Equity-oriented mutual funds';term=months>c.equityMonths?'LT':'ST';if(/Hybrid/i.test(cat))note='Hybrid treated as equity-oriented — confirm the fund has 65%+ equity'}
         else if(/Debt|Liquid/i.test(cat)){cls='Debt mutual funds';if(r.buyDate<c.debtCutoff){term=months>c.debtPreAprilMonths?'LT':'ST';if(term==='ST')slab=true}else{term='ST';slab=true;note='Bought on/after 1-Apr-2023: taxed at slab rate'}}
         else{cls='Other mutual funds';term=months>c.otherMonths?'LT':'ST'}}
-      const gain=r.proceeds-cost;rows.push({src:kind==='share'?'Shares':'Mutual funds',name:r.key,cls,buyDate:r.buyDate,sellDate:r.sellDate,qty:r.qty,proceeds:r.proceeds,cost,gain,term,slab,note,fy:fyOf(r.sellDate)})}}
+      const gain=r.proceeds-cost;rows.push({member:r.member||'',src:kind==='share'?'Shares':'Mutual funds',name:r.key,cls,buyDate:r.buyDate,sellDate:r.sellDate,qty:r.qty,proceeds:r.proceeds,cost,gain,term,slab,note,fy:fyOf(r.sellDate)})}}
   for(const g of list('capgain')){if(fy!=='all'&&g.fy!==fy)continue;const months=monthsBetween(g.buyDate,g.date);const lim=/Listed bond/.test(g.cls)?c.equityMonths:c.otherMonths;const term=months>lim?'LT':'ST';
     const idx=+g.indexed||0;const cost=(term==='LT'&&idx)?idx:(+g.cost||0);const gain=(+g.proceeds||0)-cost-(+g.improve||0)-(+g.expenses||0)-(+g.exempt||0);
-    rows.push({src:'Manual',name:g.asset,cls:g.cls,buyDate:g.buyDate,sellDate:g.date,qty:null,proceeds:+g.proceeds||0,cost:cost+(+g.improve||0)+(+g.expenses||0)+(+g.exempt||0),gain,term,slab:false,note:(idx&&term==='LT'?'Indexed cost used. ':'')+(+g.exempt?'Exemption '+fmt(g.exempt)+' deducted.':''),fy:g.fy||fyOf(g.date)})}
+    rows.push({member:g.memberId||'',src:'Manual',name:g.asset,cls:g.cls,buyDate:g.buyDate,sellDate:g.date,qty:null,proceeds:+g.proceeds||0,cost:cost+(+g.improve||0)+(+g.expenses||0)+(+g.exempt||0),gain,term,slab:false,note:(idx&&term==='LT'?'Indexed cost used. ':'')+(+g.exempt?'Exemption '+fmt(g.exempt)+' deducted.':''),fy:g.fy||fyOf(g.date)})}
+  if(mid&&mid!=='all'){const pid=primaryId();for(let i=rows.length-1;i>=0;i--){if((rows[i].member||pid)!==mid)rows.splice(i,1)}}
   const eq=rows.filter(r=>r.cls==='Listed equity shares'||r.cls==='Equity-oriented mutual funds');
   const sum=(a,t)=>a.filter(r=>r.term===t&&!r.slab).reduce((s,r)=>s+r.gain,0);
   const out={rows,warn,
@@ -1950,59 +2001,101 @@ function capGains(fy,R){
    stcgOther:rows.filter(r=>!eq.includes(r)&&r.term==='ST'&&!r.slab).reduce((s,r)=>s+r.gain,0),
    ltcgOther:rows.filter(r=>!eq.includes(r)&&r.term==='LT'&&!r.slab).reduce((s,r)=>s+r.gain,0),
    slabGain:rows.filter(r=>r.slab).reduce((s,r)=>s+r.gain,0)};return out}
+
+/* ---------- Ownership attribution ---------- */
+const primaryId=()=>(list('members')[0]||{}).id;
+function ownerInfo(rec,store){ // -> {m:memberId, pct:0-100, co:coMemberId}
+  let src=rec;
+  if(store==='rent'&&rec.property){const p=list('properties').find(x=>secKey(x.name)===secKey(rec.property));if(p)src=p}
+  else if(rec.fdId&&get('fds',rec.fdId))src=get('fds',rec.fdId);
+  else if(store==='dividends'&&rec.relatedHolding){const h=list('sharehold').find(x=>secKey(x.name)===secKey(rec.relatedHolding));if(h)src=h}
+  let m=src.memberId||rec.memberId;if(!m){const a=get('accounts',rec.accountId||src.accountId);m=a&&a.memberId}
+  m=m||primaryId();let pct=src.ownerPct!=null&&src.ownerPct!==''?+src.ownerPct:100;return{m,pct,co:src.coMemberId||''}}
+function fracFor(rec,store,mid){if(!mid||mid==='all')return 1;const o=ownerInfo(rec,store);let f=0;if(o.m===mid)f+=o.pct/100;if(o.co&&o.co===mid)f+=(100-o.pct)/100;if(!o.co&&o.m!==mid&&o.pct<100&&false)f+=0;return f}
+const memberName=id=>(get('members',id)||{}).name||'Unassigned';
+function memberDob(mid){const P=settings().profile||{};const ms=list('members');if(!mid||mid==='all'||mid===ms[0].id)return P.dob||'';const m=get('members',mid)||{};return m.dob||(/spouse|wife|husband/i.test(m.relation||'')?P.spouseDob:'')||''}
 /* income by head from registers for a FY */
-function incomeByHead(fy){const o=incomeTotals(fy);const g=k=>o[k].gross;
-  const sav=list('interest').filter(r=>r.fy===fy&&/Savings/i.test(r.kind||'')).reduce((s,r)=>s+grossOf(r),0);
-  const smallInt=0;
-  return{pension:g('pension'),rent:g('rent'),interestAll:g('interest'),savingsInt:sav,bonds:g('bonds'),dividends:g('dividends'),other:g('otherinc'),
-   tds:o.tdsReg||(o.pension.tds+o.interest.tds+o.dividends.tds+o.bonds.tds+o.rent.tds+o.otherinc.tds),advance:o.advance,refund:o.refund,
-   unknown:o.interest.unknown+o.dividends.unknown+o.pension.unknown+o.rent.unknown+o.bonds.unknown,raw:o}}
-function taxInputs(fy){const s=settings().taxIn||{};return Object.assign({d80c:0,d80d:0,other80:0,houseInterest:0,municipal:0,exemptions:0,otherDed:0,seniorOverride:'',taxPaidSelf:0},s[fy]||{})}
-function computeTax(fy,regime,over){
-  const {rules}=getRules(fy);const P=settings().profile||{};const age=ageAt(P.dob,fy);const cat=age==null?'general':age>=80?'super':age>=60?'senior':'general';
-  const inc=incomeByHead(fy),ti=taxInputs(fy),cg=capGains(fy,rules),R=rules[regime],D=rules.ded;const steps=[];const warn=[];
-  if(age==null)warn.push('Date of birth is not set in My Profile — general-category slabs used. Senior-citizen slabs and 80TTB need your date of birth.');
+function incomeByHead(fy,mid){
+  const inFY=r=>fy==='all'||r.fy===fy;const o={};
+  for(const k of ['pension','interest','dividends','bonds','rent','otherinc']){const rows=list(k).filter(inFY);let g=0,n=0,tds=0,net=0,unk=0;
+    for(const r of rows){const f=fracFor(r,k,mid);if(!f)continue;g+=grossOf(r)*f;tds+=(+r.tds||0)*f;net+=(+r.net||0)*f;n++;if(!grossKnown(r))unk++}o[k]={gross:g,net,tds,n,unknown:unk}}
+  const sumF=(store,pick,filt)=>list(store).filter(r=>inFY(r)&&(!filt||filt(r))).reduce((s,r)=>s+pick(r)*fracFor(r,store,mid),0);
+  const sav=list('interest').filter(r=>inFY(r)&&/Savings/i.test(r.kind||'')).reduce((s,r)=>s+grossOf(r)*fracFor(r,'interest',mid),0);
+  const tdsReg=sumF('tds',r=>+r.amount||0);const embedded=['pension','interest','dividends','bonds','rent','otherinc'].reduce((s,k)=>s+o[k].tds,0);
+  return{pension:o.pension.gross,rent:o.rent.gross,interestAll:o.interest.gross,savingsInt:sav,bonds:o.bonds.gross,dividends:o.dividends.gross,other:o.otherinc.gross,
+   tds:tdsReg||embedded,tdsRegister:tdsReg,tdsEmbedded:embedded,advance:sumF('taxpay',r=>+r.amount||0,r=>/Advance|Self/.test(r.kind)),refund:sumF('taxpay',r=>+r.amount||0,r=>/refund/i.test(r.kind)),
+   unknown:['pension','interest','dividends','bonds','rent','otherinc'].reduce((s,k)=>s+o[k].unknown,0),raw:o}}
+const tiKey=(fy,mid)=>!mid||mid==='all'||mid===primaryId()?fy:fy+'|'+mid;
+function taxInputs(fy,mid){const s=settings().taxIn||{};return Object.assign({d80c:0,d80d:0,other80:0,houseInterest:0,municipal:0,exemptions:0,otherDed:0,seniorOverride:'',taxPaidSelf:0,bfST:0,bfLT:0},s[tiKey(fy,mid)]||{})}
+/* Capital-loss set-off. Buckets: stO (short-term taxed at slab), stEq (s.111A), ltO (s.112), ltEq (s.112A).
+   Short-term loss: against any capital gain (order: stO, stEq, ltO, ltEq). Long-term loss: only long-term gains (ltO, then ltEq).
+   Unabsorbed losses carry forward (8 assessment years; short-term loss against any gain, long-term loss against long-term gain). */
+function setOffLosses(b,bfST,bfLT){
+  const keys=['stO','stEq','ltO','ltEq'];const g={};let stLoss=+bfST||0,ltLoss=+bfLT||0;
+  for(const k of keys){const v=+b[k]||0;g[k]=Math.max(0,v);if(v<0){if(k[0]==='s')stLoss+=-v;else ltLoss+=-v}}
+  const use=(order,loss)=>{for(const k of order){if(loss<=0)break;const x=Math.min(loss,g[k]);g[k]-=x;loss-=x}return loss};
+  const stBefore=stLoss,ltBefore=ltLoss;
+  stLoss=use(['stO','stEq','ltO','ltEq'],stLoss);ltLoss=use(['ltO','ltEq'],ltLoss);
+  return{g,cfST:stLoss,cfLT:ltLoss,usedST:stBefore-stLoss,usedLT:ltBefore-ltLoss}}
+function lossCarry(fy,mid){ // brought-forward capital losses derived from earlier years' registers (max 8 years back) + manual input
+  const y=+fy.slice(0,4);let st=0,lt=0;const hist=[];
+  const years=[];for(let k=8;k>=1;k--)years.push((y-k)+'-'+String((y-k+1)%100).padStart(2,'0'));
+  const first=[...list('sharetx'),...list('mftx'),...list('capgain')].map(r=>r.date).filter(Boolean).sort()[0];
+  for(const py of years){if(first&&fyOf(first)>py)continue;const c=capGains(py,getRules(py).rules,mid);
+    // expire losses older than 8 years is handled by the window; simple carry through the window
+    const r=setOffLosses({stO:c.stcgOther+c.slabGain,stEq:c.stcgEq,ltO:c.ltcgOther,ltEq:c.ltcgEq},st,lt);st=r.cfST;lt=r.cfLT;if(r.cfST||r.cfLT)hist.push(py+': ST '+fmt(r.cfST)+', LT '+fmt(r.cfLT))}
+  return{st,lt,hist}}
+function computeTax(fy,regime,mid){
+  mid=mid||'all';const {rules}=getRules(fy);const P=settings().profile||{};const dob=memberDob(mid);const age=ageAt(dob,fy);const cat=age==null?'general':age>=80?'super':age>=60?'senior':'general';
+  const inc=incomeByHead(fy,mid),ti=taxInputs(fy,mid),cg=capGains(fy,rules,mid),R=rules[regime],D=rules.ded;const steps=[];const warn=[];
+  const yy=+fy.slice(0,4);if(yy<2025)warn.push('Starter rules are provided from FY 2025-26. For FY '+fy+' edit the slabs and capital-gains rates in Tax rules (rates for sales before and after 23-Jul-2024 differ).');
+  if(!dob)warn.push('Date of birth is not set — general-category slabs used. Senior-citizen slabs and 80TTB need the date of birth (My Profile).');
+  const resident=!/non-?resident/i.test(P.residency||'');if(!resident)warn.push('Non-resident status: senior-citizen slabs, rebate and basic-exemption adjustment differ for non-residents and are NOT applied here.');
   if(inc.unknown)warn.push(inc.unknown+' income entr'+(inc.unknown>1?'ies have':'y has')+' no gross amount (only net credited). Add gross/TDS or reconcile with 26AS/AIS so tax is not understated.');
+  if(inc.tdsRegister&&inc.tdsEmbedded&&Math.abs(inc.tdsRegister-inc.tdsEmbedded)>1)warn.push('TDS in the TDS register ('+fmt(inc.tdsRegister)+') differs from TDS recorded on income entries ('+fmt(inc.tdsEmbedded)+'). The TDS register is used; reconcile under Tax reconciliation.');
   warn.push(...cg.warn);
-  let sal=inc.pension;const std=Math.min(R.std,sal);const salNet=Math.max(0,sal-std);steps.push(['Pension / salary (gross)',sal],['Less: standard deduction',-std]);
+  const sal=inc.pension;const std=Math.min(R.std,sal);const salNet=Math.max(0,sal-std);steps.push(['Pension / salary (gross)',sal],['Less: standard deduction',-std]);
   const rentNet=Math.max(0,inc.rent-ti.municipal);let hp=rentNet-rentNet*D.houseStdPct/100;let hpInt=0;
-  const props=list('properties').filter(p=>p.selfOccupied==='Self-occupied');
-  if(regime==='old'){hpInt=ti.houseInterest;hp-=hpInt}else hp=Math.max(0,hp);
-  steps.push(['Rental income (after municipal tax)',rentNet],['Less: standard deduction on house property',-rentNet*D.houseStdPct/100]);if(regime==='old'&&hpInt)steps.push(['Less: home-loan interest s.24(b)',-hpInt]);
+  steps.push(['Rental income (after municipal tax)',rentNet],['Less: standard deduction on house property',-rentNet*D.houseStdPct/100]);
+  if(regime==='old'){hpInt=ti.houseInterest;hp-=hpInt;if(hpInt)steps.push(['Less: home-loan interest s.24(b)',-hpInt]);if(hp<0&&hp<-(D.houseInterestCapSelf||200000)){hp=-(D.houseInterestCapSelf||200000);warn.push('House-property loss set-off against other heads is capped at ₹'+fmt(D.houseInterestCapSelf||200000)+' per year.')}}
+  else hp=Math.max(0,hp);
   const os=inc.interestAll+inc.bonds+inc.dividends+inc.other;steps.push(['Interest (FD, savings, etc.)',inc.interestAll],['Bond interest',inc.bonds],['Dividends (taxable at slab rates)',inc.dividends],['Other income',inc.other]);
   let ded=0;const dl=[];
-  if(R.allowDeductions){const c80=Math.min(ti.d80c,D.c80);
-    const d80v=Math.min(ti.d80d,cat==='general'?D.d80Self:D.d80Senior);
+  if(R.allowDeductions){const c80=Math.min(ti.d80c,D.c80);const d80v=Math.min(ti.d80d,cat==='general'?D.d80Self:D.d80Senior);
     const ttb=cat!=='general'?Math.min(D.ttb,inc.interestAll):Math.min(D.tta,inc.savingsInt);
     dl.push(['80C',c80],['80D (health insurance)',d80v],[cat!=='general'?'80TTB (interest, senior citizen)':'80TTA (savings interest)',ttb],['Other deductions',ti.other80+ti.otherDed]);ded=c80+d80v+ttb+ti.other80+ti.otherDed}
-  const normal0=salNet+hp+os;const normal=Math.max(0,normal0-ded);
-    // set-off of losses (simplified): STCL against LTCG/STCG; LTCL against LTCG only. Flag.
-  let stEq=cg.stcgEq,ltEq=cg.ltcgEq,stO=cg.stcgOther+cg.slabGain,ltO=cg.ltcgOther;
-  if(stEq<0){const x=Math.min(-stEq,Math.max(0,ltEq));ltEq-=x;stEq+=x}
-  if(stO<0){/* other ST loss: against any capital gain */}
-  const normalWithStO=normal+Math.max(0,stO);
-  // adjust basic exemption shortfall against special income is ignored (flagged)
+  const normalBefore=salNet+hp+os;
+  // capital-loss set-off + carry-forward
+  const cf0=lossCarry(fy,mid);const bfST=cf0.st+(+ti.bfST||0),bfLT=cf0.lt+(+ti.bfLT||0);
+  const so=setOffLosses({stO:cg.stcgOther+cg.slabGain,stEq:cg.stcgEq,ltO:cg.ltcgOther,ltEq:cg.ltcgEq},bfST,bfLT);
+  const g=so.g;if(bfST||bfLT)steps.push(['Brought-forward capital losses available (short / long term)',bfST+bfLT]);
+  if(so.usedST||so.usedLT)steps.push(['Capital losses set off this year (short / long term)',-(so.usedST+so.usedLT)]);
+  let normal=Math.max(0,normalBefore-ded)+g.stO;
+  // basic exemption shortfall: unused exemption reduces s.111A/112/112A gains (residents)
+  const slabs=regime==='new'?R.slabs.all:R.slabs[cat];const nilLimit=slabs[0][1]===0?slabs[0][0]:0;
+  let shortfall=resident?Math.max(0,nilLimit-normal):0;let stEq=g.stEq,ltO=g.ltO,ltEq=g.ltEq;
+  if(shortfall>0){for(const k of ['stEq','ltO','ltEq']){const v=k==='stEq'?stEq:k==='ltO'?ltO:ltEq;const x=Math.min(shortfall,v);shortfall-=x;if(k==='stEq')stEq-=x;else if(k==='ltO')ltO-=x;else ltEq-=x}}
   const ltEqTaxable=Math.max(0,ltEq-rules.cg.ltcgEquityExempt);
-  const slabs=regime==='new'?R.slabs.all:R.slabs[cat];
-  let taxNormal=slabTax(normalWithStO,slabs);
-  const sp={stcgEq:Math.max(0,stEq)*rules.cg.stcgEquity/100,ltcgEq:ltEqTaxable*rules.cg.ltcgEquity/100,ltcgOther:Math.max(0,ltO)*rules.cg.ltcgOther/100};
-  const totalInc=normalWithStO+Math.max(0,stEq)+ltEqTaxable+Math.max(0,ltO);
-  const specialInc=Math.max(0,stEq)+ltEqTaxable+Math.max(0,ltO);
-  let rebate=totalInc<=R.rebateLimit?Math.min(taxNormal,R.rebateMax):0; // s.87A applies to tax on normal-rate income only
-  // marginal relief on rebate
-  let mr=0;const taxBeforeRebate=taxNormal+sp.stcgEq+sp.ltcgEq+sp.ltcgOther;
-  if(regime==='new'&&totalInc>R.rebateLimit&&specialInc===0){const excess=totalInc-R.rebateLimit;if(taxNormal>excess){mr=taxNormal-excess;}}
-  const taxAfter=Math.max(0,taxNormal-rebate-mr);const specialTax=sp.stcgEq+sp.ltcgEq+sp.ltcgOther;
-  // surcharge
-  let sur=0,surNote='';const rate=(inc_)=>{let r=0;for(const [lim,p] of rules.surcharge){if(inc_<=lim){r=p;break}}return r};
+  const taxNormal=slabTax(normal,slabs);
+  const sp={stcgEq:stEq*rules.cg.stcgEquity/100,ltcgEq:ltEqTaxable*rules.cg.ltcgEquity/100,ltcgOther:ltO*rules.cg.ltcgOther/100};const specialTax=sp.stcgEq+sp.ltcgEq+sp.ltcgOther;
+  const specialInc=stEq+ltEqTaxable+ltO;const totalInc=normal+specialInc;
+  // s.87A rebate — new regime: only against tax on normal-rate income; old regime: against total tax
+  const rebateBase=R.rebateOnSpecial===false?taxNormal:taxNormal+specialTax;
+  let rebate=totalInc<=R.rebateLimit?Math.min(rebateBase,R.rebateMax):0;
+  let mr=0;if(regime==='new'&&totalInc>R.rebateLimit&&specialInc===0){const excess=totalInc-R.rebateLimit;if(taxNormal>excess)mr=taxNormal-excess}
+  const rebN=Math.min(rebate,taxNormal),rebS=rebate-rebN;const taxAfter=Math.max(0,taxNormal-rebN-mr);const specialAfter=Math.max(0,specialTax-rebS);
+  let sur=0,surNote='';const rate=v=>{for(const [lim,p] of rules.surcharge){if(v<=lim)return p}return 0};
   let sr=rate(totalInc);if(regime==='new'&&sr>rules.surchargeNewCap)sr=rules.surchargeNewCap;
-  if(sr>0){const srSp=Math.min(sr,rules.surchargeCgCap);sur=taxAfter*sr/100+specialTax*srSp/100;
-    // marginal relief at the threshold
-    const th=[...rules.surcharge].map(x=>x[0]).filter(x=>x<totalInc).pop();if(th){const prevR=rate(th);const taxAtTh=slabTax(th,slabs);const allowed=(taxAtTh+taxAtTh*prevR/100)+(totalInc-th);if(taxAfter+specialTax+sur>allowed&&allowed>taxAfter+specialTax){sur=allowed-taxAfter-specialTax;surNote='Marginal relief on surcharge applied.'}}}
-  const sub=taxAfter+specialTax+sur;const cess=sub*rules.cess/100;const total=Math.round(sub+cess);
-  const out={fy,regime,age,cat,steps,warn,ded,dl,normal:normalWithStO,totalInc,taxNormal,specialTax,sp,rebate,mr,sur,surNote,cess,total,tds:inc.tds,advance:inc.advance+ti.taxPaidSelf,
-   balance:total-inc.tds-inc.advance-ti.taxPaidSelf,cg,inc,ti,rules,cgNote:'Capital-loss set-off is simplified (equity STCL against equity LTCG); carry-forward losses and basic-exemption shortfall adjustment are not modelled.'};
-  return out}
+  if(sr>0){const srSp=Math.min(sr,rules.surchargeCgCap);sur=taxAfter*sr/100+specialAfter*srSp/100;
+    const th=[...rules.surcharge].map(x=>x[0]).filter(x=>x<totalInc).pop();if(th){const prevR=rate(th);const taxAtTh=slabTax(th,slabs);const allowed=(taxAtTh+taxAtTh*prevR/100)+(totalInc-th);if(taxAfter+specialAfter+sur>allowed&&allowed>taxAfter+specialAfter){sur=allowed-taxAfter-specialAfter;surNote='Marginal relief on surcharge applied.'}}}
+  const sub=taxAfter+specialAfter+sur;const cess=sub*rules.cess/100;const total=Math.round(sub+cess);
+  if(so.cfST||so.cfLT)warn.push('Unabsorbed capital loss to carry forward: short-term '+fmt(so.cfST)+', long-term '+fmt(so.cfLT)+' (carried forward up to 8 years only if the return is filed on time).');
+  if(cf0.hist.length)warn.push('Brought-forward losses were derived from earlier years in your registers ('+cf0.hist.join('; ')+'). Classification of earlier years uses the current holding-period rules — verify, or enter actual figures in Tax Manager.');
+  if(shortfall<nilLimit&&nilLimit-normal>0&&resident&&(g.stEq+g.ltO+g.ltEq)>0)steps.push(['Basic-exemption shortfall adjusted against capital gains',-(Math.min(nilLimit-normal,g.stEq+g.ltO+g.ltEq))]);
+  const bal=total-inc.tds-inc.advance-ti.taxPaidSelf;
+  return{fy,regime,mid,age,cat,steps,warn,ded,dl,normal,totalInc,taxNormal,specialTax,sp,rebate:rebN,rebateSpecial:rebS,mr,sur,surNote,cess,total,tds:inc.tds,advance:inc.advance+ti.taxPaidSelf,refundReceived:inc.refund,
+   balance:bal,cg,inc,ti,rules,carry:{st:so.cfST,lt:so.cfLT},setoff:so,shortfallUsed:Math.max(0,nilLimit-normalBefore)>0,
+   cgNote:'Capital-loss set-off follows the statutory order (short-term loss against any gain, long-term loss against long-term gain) with carry-forward. Losses from earlier years are inferred from registers. House-property loss carry-forward, business losses and AMT are not modelled.'}}
 /* ---------- Retirement projection ---------- */
 function projectRetirement(p){ // p: age, life, corpus, pensionM, invIncomeM, expM, infl, ret, medM, medInfl, emergency, pensionRev
   const rows=[];let corpus=p.corpus,dep=null;const n=Math.max(0,p.life-p.age);
@@ -2168,11 +2261,17 @@ VIEWS.incomereg=async()=>{const fy=ST.fy;const rows=[];for(const [k,l] of INCSTO
 CHG.incq=b=>{window.__incq=b.value;const p=b.selectionStart;route().then(()=>{const e=document.querySelector('[data-inp=incq]');if(e){e.focus();e.setSelectionRange(p,p)}})};
 ACT.inccsv=()=>{const rows=[['Date','Category','Source','Gross','TDS','Net']];for(const [k,l] of INCSTORES)for(const r of list(k).filter(r=>ST.fy==='all'||r.fy===ST.fy))rows.push([r.date,r.kind||l,r.source||r.issuer||'',grossOf(r),r.tds||0,r.net||'']);csvDownload('income-'+ST.fy+'.csv',rows)};
 /* ---------- Expense manager ---------- */
-const EXPCATS=[['Household',0],['Groceries',0],['Electricity and utilities',0],['Medical',0],['Health insurance',0],['Travel',1],['Vehicle',0],['Property maintenance',0],['Insurance',0],['Personal expenses',1],['Family support',1],['Donations',1],['Other expenses',1]];
-function expCat(r){const t=((r.category||'')+' '+(r.desc||'')).toLowerCase();
-  if(/grocer|kirana|supermarket|bigbasket|dmart/.test(t))return'Groceries';if(/electric|water|gas|utilit|mobile|phone|broadband|dth|internet/.test(t))return'Electricity and utilities';if(/medic|doctor|hospital|pharm|diagnos/.test(t))return'Medical';
-  if(/health.?ins|mediclaim/.test(t))return'Health insurance';if(/travel|flight|train|irctc|hotel|holiday/.test(t))return'Travel';if(/vehicle|fuel|petrol|diesel|car |service/.test(t))return'Vehicle';if(/maint|repair|society/.test(t))return'Property maintenance';
-  if(/insur|premium|lic/.test(t))return'Insurance';if(/donat|charity|temple/.test(t))return'Donations';if(/support|gift|family/.test(t))return'Family support';if(/household|rent|house|domestic|maid/.test(t))return'Household';if(/personal|shopping|dining|restaurant|upi|atm|cash/.test(t))return'Personal expenses';return'Other expenses'}
+const EXPCATS=[['Household',0],['Groceries',0],['Food & dining',1],['Electricity and utilities',0],['Medical',0],['Health insurance',0],['Transport & fuel',0],['Travel',1],['Vehicle',0],['Property maintenance',0],['Insurance',0],['Education & fees',0],['Entertainment & subscriptions',1],['Shopping & clothing',1],['Personal care & fitness',1],['Domestic help & services',0],['Personal expenses',1],['Family support',1],['Donations',1],['Bank charges',0],['Other expenses',1]];
+function expCat(r){const c=(r.category||'');const hit=EXPCATS.find(x=>x[0].toLowerCase()===c.toLowerCase());if(hit)return hit[0];
+  const t=(c+' '+(r.desc||'')).toLowerCase();
+  if(/food & dining|restaurant|swiggy|zomato|dining|cafe|canteen|tiffin/.test(t))return'Food & dining';
+  if(/transport|cab|metro|toll|parking|fastag|\buber\b|\bola\b/.test(t))return'Transport & fuel';if(/\bfuel\b|petrol|diesel|\bcng\b/.test(t))return'Transport & fuel';
+  if(/entertainment|subscription|netflix|hotstar|spotify|cinema|bookmyshow/.test(t))return'Entertainment & subscriptions';if(/education|school|college|tuition|coaching|fees/.test(t))return'Education & fees';
+  if(/personal care|salon|gym|fitness/.test(t))return'Personal care & fitness';if(/domestic|maid|laundry|gas cylinder|dth/.test(t))return'Domestic help & services';if(/shopping|clothing|amazon|flipkart|myntra/.test(t))return'Shopping & clothing';
+  if(/bank charge|bank chg|sms charge|annual fee|gst on/.test(t))return'Bank charges';
+  if(/grocer|kirana|supermarket|bigbasket|dmart/.test(t))return'Groceries';if(/electric|water|gas|utilit|mobile|phone|telephone|broadband|internet/.test(t))return'Electricity and utilities';if(/medic|doctor|hospital|pharm|diagnos/.test(t))return'Medical';
+  if(/health.?ins|mediclaim/.test(t))return'Health insurance';if(/travel|flight|train|irctc|hotel|holiday/.test(t))return'Travel';if(/vehicle|car |service/.test(t))return'Vehicle';if(/maint|repair|society|property/.test(t))return'Property maintenance';
+  if(/insur|premium|lic/.test(t))return'Insurance';if(/donat|charity|temple/.test(t))return'Donations';if(/support|gift|family/.test(t))return'Family support';if(/household|rent|house/.test(t))return'Household';if(/personal|upi|atm|cash/.test(t))return'Personal expenses';return'Other expenses'}
 VIEWS.expmgr=async()=>{const fy=ST.fy;const rows=list('expenses').filter(r=>fy==='all'||r.fy===fy);const bud=settings().budget||{};const mk=fy==='all'?12:Math.max(1,Math.min(12,monthsBetween(fyRange(fy)[0],today()<fyRange(fy)[1]?today():fyRange(fy)[1])+1));
   const by={};for(const [c] of EXPCATS)by[c]=0;for(const r of rows)by[expCat(r)]+= +r.amount||0;const tot=Object.values(by).reduce((a,b)=>a+b,0);const ess=EXPCATS.filter(c=>!c[1]).reduce((s,c)=>s+by[c[0]],0);
   const mm={};for(const r of rows){const k=(r.date||'').slice(0,7);mm[k]=(mm[k]||0)+(+r.amount||0)}
@@ -2180,7 +2279,7 @@ VIEWS.expmgr=async()=>{const fy=ST.fy;const rows=list('expenses').filter(r=>fy==
   <div class="grid g4">${kpi('Annual expenditure (FY)',inr(tot),mk+' month(s) so far')}${kpi('Monthly average',inr(tot/mk),'')}${kpi('Essential',inr(ess),pct(ess,tot))}${kpi('Discretionary',inr(tot-ess),pct(tot-ess,tot))}</div>
   <p class="small muted">Categories are assigned from the expense category/description; set a <b>monthly budget</b> for each. Bank-statement debits you approve as expenses appear here automatically.</p>
   ${tbl([['Category'],['Type'],['Monthly budget',1],['Actual (FY)',1],['Actual / month',1],['Variance / month',1]],EXPCATS.map(([c,d])=>{const b=+bud[c]||0;const am=by[c]/mk;return`<tr>${tc(esc(c))}${tc(d?'Discretionary':'Essential')}${tc(`<input type="number" style="width:110px" data-chg="budget" data-key="${esc(c)}" value="${b||''}">`,1)}${tc(fmt(by[c]),1)}${tc(fmt(am),1)}${tc(b?gl(b-am):'—',1)}</tr>`}),`<tfoot><tr><td colspan="2">Total</td><td class="num">${fmt(Object.values(bud).reduce((a,b)=>a+(+b||0),0))}</td><td class="num">${fmt(tot)}</td><td class="num">${fmt(tot/mk)}</td><td></td></tr></tfoot>`)}
-  <h2 style="margin-top:1rem">Monthly cash outflow</h2>${tbl([['Month'],['Expenses',1]],Object.keys(mm).sort().map(k=>`<tr>${tc(MON3[+k.slice(5)-1]+' '+k.slice(0,4))}${tc(fmt(mm[k]),1)}</tr>`))}
+  <h2 style="margin-top:1rem">Expenses under each head</h2><p class="small muted">Tap a head to see the entries behind it. Entries from bank statements show the original narration.</p>${EXPCATS.filter(([c])=>by[c]>0).map(([c])=>{const L=rows.filter(r=>expCat(r)===c).sort((a,b)=>(b.date||'').localeCompare(a.date||''));return`<details class="card" style="margin:.3rem 0;padding:.5rem"><summary><b>${esc(c)}</b> — ${inr(by[c])} <span class="muted small">(${L.length} entr${L.length===1?'y':'ies'}, ${pct(by[c],tot)})</span></summary>${tbl([['Date'],['Description'],['Amount',1],['Source']],L.slice(0,60).map(r=>`<tr>${tc(fmtDate(r.date))}${tc(esc(r.desc||r.category||''))}${tc(fmt(r.amount),1)}${tc(r.txnId?'Bank statement':'Manual')}</tr>`))}${L.length>60?'<div class="small muted">Showing latest 60 — see the Expense register for all.</div>':''}</details>`}).join('')||'<div class="muted small">No expenses yet.</div>'}<h2 style="margin-top:1rem">Monthly cash outflow</h2>${tbl([['Month'],['Expenses',1]],Object.keys(mm).sort().map(k=>`<tr>${tc(MON3[+k.slice(5)-1]+' '+k.slice(0,4))}${tc(fmt(mm[k]),1)}</tr>`))}
   <p class="small muted">Recurring expenses: add the entry once per month in the register, or import it from Excel; recurring rent, insurance and loans from your bank statement are picked up automatically when approved.</p>`)};
 CHG.budget=async b=>{const x=settings().budget||{};x[b.dataset.key]=+b.value||0;await saveSettings({budget:x});route()};
 /* ---------- Capital gains ---------- */
@@ -2195,30 +2294,32 @@ VIEWS.capgains=async()=>{const fy=ST.fy;const {rules,custom}=getRules(fy);const 
   <p class="small muted">Share and mutual-fund sales come from the transaction registers (lot-by-lot, FIFO). Bonus shares carry nil cost from their allotment date; splits keep cost and multiply quantity. Property, gold, inherited and gifted assets: enter them as “other capital gains” using the previous owner's date and cost; indexation is applied only if you enter the indexed cost, since the cost-inflation index is notified by the government and is not hardcoded. Loss carry-forward is not modelled.</p>`)};
 ACT.cgcsv=()=>{const cg=capGains(ST.fy);csvDownload('capital-gains-'+ST.fy+'.csv',[['Asset','Class','Bought','Sold','Qty','Sale value','Cost','Gain','Term']].concat(cg.rows.map(r=>[r.name,r.cls,r.buyDate,r.sellDate,r.qty,r2(r.proceeds),r2(r.cost),r2(r.gain),r.term])))};
 /* ---------- Tax manager ---------- */
-function taxBoth(fy){const n=computeTax(fy,'new'),o=computeTax(fy,'old');return{new:n,old:o,best:n.total<=o.total?n:o,other:n.total<=o.total?o:n}}
-VIEWS.taxmgr=async()=>{const fy=ST.fy;const T=taxBoth(fy),ti=taxInputs(fy);const cur=(settings().profile||{}).regime;const {custom}=getRules(fy);
+function taxBoth(fy,mid){mid=mid||ST.taxMid||primaryId();const n=computeTax(fy,'new',mid),o=computeTax(fy,'old',mid);return{new:n,old:o,best:n.total<=o.total?n:o,other:n.total<=o.total?o:n}}
+VIEWS.taxmgr=async()=>{const fy=ST.fy;const mid=ST.taxMid||primaryId();const T=taxBoth(fy,mid),ti=taxInputs(fy,mid);const cur=(settings().profile||{}).regime;const {custom}=getRules(fy);
   const col=(x)=>`<div class="card"><h3>${x.regime==='new'?'New regime':'Old regime'} ${x===T.best?'<span class="badge b-hi">LOWER TAX</span>':''}</h3>
   <table class="tbl"><tbody>${x.steps.map(([l,v])=>`<tr>${tc(esc(l))}${tc(fmt(v),1)}</tr>`).join('')}
   ${x.dl.map(([l,v])=>`<tr>${tc('Less: '+esc(l))}${tc('-'+fmt(v),1)}</tr>`).join('')}
   <tr><td><b>Taxable normal-rate income</b></td>${tc('<b>'+fmt(x.normal)+'</b>',1)}</tr>
   <tr>${tc('Tax at slab rates')}${tc(fmt(x.taxNormal),1)}</tr>${x.sp.stcgEq?`<tr>${tc('STCG on equity')}${tc(fmt(x.sp.stcgEq),1)}</tr>`:''}${x.sp.ltcgEq?`<tr>${tc('LTCG on equity')}${tc(fmt(x.sp.ltcgEq),1)}</tr>`:''}${x.sp.ltcgOther?`<tr>${tc('LTCG other')}${tc(fmt(x.sp.ltcgOther),1)}</tr>`:''}
-  <tr>${tc('Less: s.87A rebate')}${tc('-'+fmt(x.rebate+x.mr),1)}</tr><tr>${tc('Surcharge'+(x.surNote?' ('+x.surNote+')':''))}${tc(fmt(x.sur),1)}</tr><tr>${tc('Health &amp; education cess')}${tc(fmt(x.cess),1)}</tr>
+  <tr>${tc('Less: s.87A rebate / marginal relief')}${tc('-'+fmt(x.rebate+x.rebateSpecial+x.mr),1)}</tr><tr>${tc('Surcharge'+(x.surNote?' ('+x.surNote+')':''))}${tc(fmt(x.sur),1)}</tr><tr>${tc('Health &amp; education cess')}${tc(fmt(x.cess),1)}</tr>
   <tr><td><b>Total tax (estimate)</b></td>${tc('<b>'+inr(x.total)+'</b>',1)}</tr><tr>${tc('Less: TDS')}${tc('-'+fmt(x.tds),1)}</tr><tr>${tc('Less: advance / self-assessment tax')}${tc('-'+fmt(x.advance),1)}</tr>
-  <tr><td><b>${x.balance>=0?'Balance payable':'Estimated refund'}</b></td>${tc('<b>'+inr(Math.abs(x.balance))+'</b>',1)}</tr></tbody></table></div>`;
+  ${x.carry.st||x.carry.lt?`<tr>${tc('Capital loss carried forward (short / long)')}${tc(fmt(x.carry.st)+' / '+fmt(x.carry.lt),1)}</tr>`:''}<tr><td><b>${x.balance>=0?'Balance payable':'Estimated refund'}</b></td>${tc('<b>'+inr(Math.abs(x.balance))+'</b>',1)}</tr></tbody></table></div>`;
   const W=[...new Set([...T.new.warn,...T.old.warn])];const ad=T.best.rules.advance;const y=+fy.slice(0,4);
-  setMain(`<div class="row spread"><h1>Income-tax manager</h1><div class="row">${fySelect('fysel',false,fy)}<a class="btn" href="#/taxrules">Tax rules</a><button class="btn" data-act="taxprint">Print / PDF</button></div></div>
+  setMain(`<div class="row spread"><h1>Income-tax manager</h1><div class="row">${fySelect('fysel',false,fy)}<select data-chg="taxmem" style="width:auto" aria-label="Taxpayer">${list('members').map(m=>`<option value="${m.id}"${m.id===mid?' selected':''}>${esc(m.name)}</option>`).join('')}</select><a class="btn" href="#/taxrules">Tax rules</a><button class="btn" data-act="taxprint">Print / PDF</button></div></div>
+  <div class="alert a-info small">Tax is computed separately for each person (<b>${esc(memberName(mid))}</b>). Income is attributed by owner and ownership %: bank-account holder, FD/property/holding owner, and joint holders.</div>
   <div class="alert a-warn small"><b>Estimate only.</b> This is not a tax return and not tax advice. ${custom?'Using your edited rules.':'Rules are starter values for the year — verify them under Tax rules.'} ${esc(DEFAULT_RULES.note)}</div>
   ${W.length?'<div class="alert a-warn small"><b>Incomplete information:</b><br>'+W.map(esc).join('<br>')+'</div>':''}
   <div class="alert a-info"><b>${T.best.regime==='new'?'New':'Old'} regime</b> gives the lower estimated tax: ${inr(T.best.total)} vs ${inr(T.other.total)} (saves ${inr(T.other.total-T.best.total)}). ${cur&&cur!==T.best.regime?'Your profile prefers the '+cur+' regime.':''}</div>
   <div class="grid g2">${col(T.new)}${col(T.old)}</div>
   <h2 style="margin-top:1rem">Deductions &amp; adjustments (old regime) for FY ${fy}</h2><div class="card"><div class="grid g3">
-  ${[['d80c','Section 80C investments'],['d80d','80D health-insurance premium paid'],['other80','Other Chapter VI-A deductions'],['houseInterest','Home-loan interest s.24(b)'],['municipal','Municipal tax paid (rented property)'],['taxPaidSelf','Self-assessment tax paid (not in tax register)']].map(([k,l])=>`<div class="fld"><label class="f">${l}</label><input type="number" data-chg="taxin" data-key="${k}" value="${ti[k]||''}"></div>`).join('')}</div>
+  ${[['d80c','Section 80C investments'],['d80d','80D health-insurance premium paid'],['other80','Other Chapter VI-A deductions'],['houseInterest','Home-loan interest s.24(b)'],['municipal','Municipal tax paid (rented property)'],['taxPaidSelf','Self-assessment tax paid (not in tax register)'],['bfST','Brought-forward short-term capital loss (extra, from earlier returns)'],['bfLT','Brought-forward long-term capital loss (extra, from earlier returns)']].map(([k,l])=>`<div class="fld"><label class="f">${l}</label><input type="number" data-chg="taxin" data-key="${k}" value="${ti[k]||''}"></div>`).join('')}</div>
   <p class="small muted">Advance tax paid and TDS are read from the Tax &amp; TDS and Tax payment registers. 80TTB (senior citizens, up to the limit in your rules) or 80TTA is computed automatically from interest income.</p></div>
   <h2 style="margin-top:1rem">Advance tax schedule</h2>${tbl([['Due date'],['Cumulative %',1],['Cumulative amount',1],['Paid so far',1]],ad.map(([d,p])=>{const dy=(+d.slice(0,2)<4?y+1:y)+'-'+d;return`<tr>${tc(fmtDate(dy))}${tc(p+'%',1)}${tc(fmt(Math.max(0,T.best.total-T.best.tds)*p/100),1)}${tc(fmt(T.best.advance),1)}</tr>`}))}
   <p class="small muted">Advance tax is payable when net tax (after TDS) is ₹10,000 or more. Resident senior citizens with no business/professional income are exempt from advance tax — confirm for your case. Amount shown = % of (estimated tax − TDS).</p>
   <h2 style="margin-top:1rem">Annual tax summary</h2>${tbl([['Item'],['Amount',1]],[['Pension (gross)',T.best.inc.pension],['Rental income (gross)',T.best.inc.rent],['Interest',T.best.inc.interestAll],['Bond interest',T.best.inc.bonds],['Dividends',T.best.inc.dividends],['Other income',T.best.inc.other],['Capital gains (all)',T.best.cg.rows.reduce((s,r)=>s+r.gain,0)],['TDS deducted',T.best.tds],['Advance / self-assessment tax',T.best.advance]].map(([l,v])=>`<tr>${tc(l)}${tc(fmt(v),1)}</tr>`))}
   <p class="small muted">${esc(T.best.cgNote)} Dividend and interest income are taxed at slab rates here. Reconcile TDS against Form 26AS/AIS under <a href="#/taxrec">Tax reconciliation</a>.</p>`)};
-CHG.taxin=async b=>{const s=settings().taxIn||{};const fy=ST.fy;s[fy]=Object.assign({},s[fy],{[b.dataset.key]:+b.value||0});await saveSettings({taxIn:s});route()};
+CHG.taxmem=b=>{ST.taxMid=b.value;route()};
+CHG.taxin=async b=>{const s=settings().taxIn||{};const k=tiKey(ST.fy,ST.taxMid||primaryId());s[k]=Object.assign({},s[k],{[b.dataset.key]:+b.value||0});await saveSettings({taxIn:s});route()};
 ACT.taxprint=()=>window.print();
 VIEWS.taxrules=async()=>{const fy=ST.fy;const g=getRules(fy);const j=JSON.stringify(g.rules,(k,v)=>v===Infinity?'Infinity':v,1);
   setMain(`<div class="row spread"><h1>Tax rules</h1>${fySelect('fysel',false,fy)}</div><div class="alert a-info small">Rates, slabs, limits and holding periods for FY ${fy}. Starter values are supplied for FY 2025-26 and later years; <b>they are not updated automatically</b>. When a Finance Act changes anything, edit the values here — no code change needed. Use "Infinity" for the top slab limit. Each year has its own rules; unedited years use the starter values.</div>
@@ -2337,7 +2438,7 @@ NAV.length=0;NAV.push(
  ['Bank statements',[['import','Import bank statement'],['ledger','Bank ledger'],['transfers','Own-account transfers'],['bankdash','Bank intelligence'],['taxrec','Tax reconciliation (26AS/AIS)'],['rules','Rules & categories']]],
  ['Other registers',[['reg/interest','Interest'],['reg/dividends','Dividends'],['reg/bonds','Bond income'],['reg/rent','Rent receipts'],['reg/otherinc','Other income'],['reg/tds','Tax & TDS'],['reg/taxpay','Tax payments'],['reg/insurance','Insurance'],['reg/liabilities','Liabilities'],['reg/loans','Loan & card payments'],['reg/mfhold','MF holdings (CAS)'],['reg/sharehold','Share holdings (demat)'],['taxrules','Tax rules'],['xlimport','Excel / CSV import']]],
  ['Help',[['ask','Ask the assistant'],['help','Help & video guide']]]);
-buildNav=function(){$('#nav').innerHTML='<div class="brand">🏦 Retirement Wealth Manager</div>'+NAV.map(([s,items])=>'<div class="sec">'+s+'</div>'+items.map(([id,l])=>'<a data-act="nav" data-to="'+id+'" id="nv-'+id.replace('/','-')+'">'+esc(l)+'</a>').join('')).join('')+'<div class="sec">Session</div><a data-act="theme">🌓 Light / dark</a><a data-act="speakpage">🔊 Read this page aloud</a><a data-act="lock">🔒 Lock now</a>'};
+buildNav=function(){$('#nav').innerHTML='<div class="brand">'+LOGO_HTML+'<div>WealthSaathi 360<div class="tag">'+TAGLINE+'</div></div></div>'+NAV.map(([s,items])=>'<div class="sec">'+s+'</div>'+items.map(([id,l])=>'<a data-act="nav" data-to="'+id+'" id="nv-'+id.replace('/','-')+'">'+esc(l)+'</a>').join('')).join('')+'<div class="sec">Session</div><a data-act="theme">🌓 Light / dark</a><a data-act="speakpage">🔊 Read this page aloud</a><a data-act="lock">🔒 Lock now</a>'};
 /* ---- minimal xlsx writer ---- */
 async function xlsxBytes(sheets){const z=new JSZip();const col=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};const x=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
   z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')+'</Types>');
@@ -2427,6 +2528,67 @@ ACT.vaultadd=()=>{modal(`<h3>Add document</h3><div class="fld"><label class="f">
 ACT.vaultsave=async()=>{const f=$('#vd-f').files[0];if(!f)return toast('Choose a file',true);if(f.size>8*1048576)return toast('File is larger than 8 MB',true);const b=new Uint8Array(await f.arrayBuffer());await put('files',{id:uid(),kind:'vault',name:f.name,mime:f.type,size:f.size,type:$('#vd-t').value,tag:$('#vd-g').value.trim(),notes:$('#vd-n').value.trim(),date:today(),b64:bytesToB64(b)});closeModal();toast('Saved');route()};
 ACT.vaultopen=b=>{const f=get('files',b.dataset.id);const u=URL.createObjectURL(new Blob([b64ToBytes(f.b64)],{type:f.mime||'application/octet-stream'}));const a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
 ACT.vaultdel=async b=>{if(await confirmBox('Delete this document from the vault?','Delete',true)){await del('files',b.dataset.id);route()}};
+/* ---- Cross-verification: fill gross & TDS on register entries from 26AS / AIS / TDS certificates (only on your click) ---- */
+function crossMatches(fy){const info=list('taxinfo').filter(r=>r.fy===fy);const out=[];const used=new Set();
+  for(const [store,head] of [['interest','interest'],['dividends','dividends'],['bonds','bonds'],['rent','rent'],['pension','pension']]){
+    for(const r of list(store).filter(r=>r.fy===fy&&!grossKnown(r)&&(+r.net||0)>0)){
+      const hit=info.find(i=>!used.has(i.id)&&infoHead(i)===head&&Math.abs(((+i.paid||0)-(+i.tds||0))-(+r.net))<=Math.max(1,r.net*0.01));
+      if(hit){used.add(hit.id);out.push({store,r,hit})}}}
+  return out}
+const _taxrec=VIEWS.taxrec;
+VIEWS.taxrec=async(a)=>{await _taxrec(a);const fy=(typeof TR!=='undefined'&&TR.fy)||ST.fy;const M=crossMatches(fy);const m=$('#main');if(!m)return;
+  m.insertAdjacentHTML('beforeend',`<h2 style="margin-top:1rem">Cross-verify register entries with 26AS / AIS / TDS certificates</h2><div class="card"><p class="small muted">Register entries that have only a net bank credit are matched with imported tax-portal entries where (paid − TDS) equals the credit. Nothing changes until you press the button.</p>
+  ${M.length?tbl([['Date'],['Register'],['Net credited',1],['26AS/AIS: paid',1],['TDS',1],['Deductor'],['']],M.map(({store,r,hit})=>`<tr>${tc(fmtDate(r.date))}${tc(esc(REG[store].title))}${tc(fmt(r.net),1)}${tc(fmt(hit.paid),1)}${tc(fmt(hit.tds),1)}${tc(esc(hit.deductor||''))}${tc(`<button class="btn sm" data-act="xfill" data-store="${store}" data-id="${r.id}" data-paid="${hit.paid}" data-tds="${hit.tds}">Use gross &amp; TDS</button>`)}</tr>`)):'<span class="muted">No unverified register entry matches an imported 26AS/AIS line for this year.</span>'}</div>`)};
+ACT.xfill=async b=>{const r=get(b.dataset.store,b.dataset.id);if(!r)return;if(!await confirmBox('Set gross to ₹'+fmt(+b.dataset.paid)+' and TDS to ₹'+fmt(+b.dataset.tds)+' on this entry?','Apply'))return;r.gross=+b.dataset.paid;r.tds=+b.dataset.tds;r.verified='26AS/AIS';await put(b.dataset.store,r);toast('Updated');route()};
+/* ---- Optional online NAV update (AMFI) - only when you press the button; never touches transactions ---- */
+function parseAMFI(txt){const m=new Map(),byIsin=new Map();for(const ln of String(txt).split(/\r?\n/)){const c=ln.split(';');if(c.length<6||!/^\d+$/.test(c[0].trim()))continue;const nav=parseFloat(c[4]);if(!(nav>0))continue;const dt=parseDate(c[5].trim().replace(/-/g,' '))||null;const o={nav,date:dt||today(),name:c[3].trim()};m.set(secKey(c[3]),o);[c[1],c[2]].forEach(i=>{i=(i||'').trim().toUpperCase();if(/^IN[A-Z0-9]{10}$/.test(i))byIsin.set(i,o)})}return{m,byIsin}}
+function applyAMFI(txt){const {m,byIsin}=parseAMFI(txt);const pr=Object.assign({},settings().prices||{});let up=0,miss=[];
+  for(const h of holdings('mf')){const hold=list('mfhold').find(x=>secKey(x.scheme)===h.key);const isin=String((hold&&hold.isin)||h.isin||'').toUpperCase();const hit=(isin&&byIsin.get(isin))||m.get(h.key);
+    if(hit){pr[h.key]={p:hit.nav,d:hit.date,src:'AMFI'};up++}else miss.push(h.name||h.key)}
+  return{pr,up,miss,total:m.size}}
+ACT.amfi=async()=>{const el=$('#amfiMsg');const say=t=>{if(el)el.innerHTML=t};if(!navigator.onLine){say('<span class="alert a-warn">You appear to be offline. Enter NAVs manually, or try again when connected.</span>');return}
+  say('Fetching latest NAVs from AMFI…');
+  try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),25000);const r=await fetch('https://www.amfiindia.com/spages/NAVAll.txt',{signal:ctl.signal,cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const txt=await r.text();
+    const {pr,up,miss,total}=applyAMFI(txt);if(!total)throw new Error('Unexpected file format');await saveSettings({prices:pr});toast('NAV updated for '+up+' holding(s)');
+    say(`<div class="alert a-ok">Updated ${up} holding(s) from ${total} AMFI schemes (${fmtDate(today())}). ${miss.length?'Not matched (enter manually): '+esc(miss.join(', ')):''} Historic transactions were not changed.</div>`);if(up)setTimeout(route,1800)}
+  catch(e){say('<div class="alert a-warn">Could not fetch NAVs ('+esc(e.message||e)+'). The browser or network may block this request. You can paste the downloaded NAVAll.txt below, or enter NAVs manually.</div>')}};
+ACT.amfipaste=async()=>{const t=$('#amfiTxt');if(!t||!t.value.trim())return toast('Paste NAVAll.txt contents first');const {pr,up,miss,total}=applyAMFI(t.value);if(!total)return toast('No valid NAV lines found');await saveSettings({prices:pr});toast('NAV updated for '+up+' holding(s)');route()};
+const _mfv=VIEWS.mf;
+VIEWS.mf=async(a)=>{await _mfv(a);const m=$('#main');if(!m)return;m.insertAdjacentHTML('afterbegin',`<div class="card" style="margin-bottom:.8rem"><b>Latest NAV (optional)</b> <span class="small muted">— needs internet; manual NAV entry below always works</span><div style="margin:.4rem 0"><button class="btn sm" data-act="amfi">Fetch latest NAVs from AMFI</button></div><div id="amfiMsg" class="small"></div><details><summary class="small">Paste NAVAll.txt instead</summary><textarea id="amfiTxt" rows="3" style="width:100%" placeholder="Scheme Code;ISIN;ISIN;Scheme Name;NAV;Date"></textarea><button class="btn sm" data-act="amfipaste">Apply pasted NAVs</button></details></div>`)};
+/* ---- Install app section in Settings ---- */
+const _set=VIEWS.settings;
+VIEWS.settings=async(a)=>{await _set(a);const m=$('#main');if(!m)return;m.insertAdjacentHTML('beforeend',`<h2 style="margin-top:1rem">Install WealthSaathi 360 as an app</h2><div class="card"><p class="small">Works offline once installed from a web address (https). Opening the file directly also works, but without the install option.</p><button class="btn hide" id="pwa-install" data-act="pwainstall">Install now</button>
+<ul class="small"><li><b>Android (Chrome):</b> open the page → ⋮ menu → Install app / Add to Home screen.</li><li><b>iPhone / iPad (Safari):</b> Share button → Add to Home Screen. (Use Safari; other iPhone browsers cannot install.)</li><li><b>Windows (Edge/Chrome):</b> address-bar install icon, or ⋯ menu → Apps → Install this site as an app.</li></ul><p class="small muted">Data stays inside this browser/app on this device. Take regular backups (Settings → Backup), because clearing browser data erases it.</p></div>`);
+  if(window.__installPrompt){const b=$('#pwa-install');if(b)b.classList.remove('hide')}};
+ACT.pwainstall=async()=>{const p=window.__installPrompt;if(!p)return toast('Use your browser menu → Install / Add to Home Screen');p.prompt();try{await p.userChoice}catch(e){}window.__installPrompt=null;const b=$('#pwa-install');if(b)b.classList.add('hide')};
+/* ---- Family wealth: member-wise and consolidated; nominee-aware emergency summary ---- */
+function ownerOfSecurity(kind){const tx=kind==='share'?list('sharetx'):list('mftx');const m={};for(const t of tx){const k=secKey(kind==='share'?t.security:t.scheme);if(k&&!m[k])m[k]=ownerInfo(t,kind==='share'?'sharetx':'mftx')}return m}
+function familyWealth(){const ms=list('members');const ids=ms.map(m=>m.id);if(!ids.includes('__un'))ids.push('__un');const names=Object.fromEntries(ms.map(m=>[m.id,m.name||'Member']));names.__un='Unassigned';
+  const rows={};const add=(cls,o,v)=>{if(!v)return;rows[cls]=rows[cls]||{};const parts=[];if(o.m)parts.push([ids.includes(o.m)?o.m:'__un',o.pct/100]);else parts.push(['__un',o.pct/100]);if(o.co&&o.pct<100)parts.push([ids.includes(o.co)?o.co:'__un',(100-o.pct)/100]);else if(o.pct<100)parts.push(['__un',(100-o.pct)/100]);
+    for(const [m,f] of parts)rows[cls][m]=(rows[cls][m]||0)+v*f};
+  const OI=(r,s)=>ownerInfo(r,s);
+  for(const a of list('accounts').filter(a=>!/Loan|Credit/i.test(a.type||'')))add('Bank accounts',OI(a,'accounts'),a.balance!=null?+a.balance:+a.openingBalance||0);
+  for(const f of list('fds').filter(f=>f.status==='active')){const c=fdCalc(f);add('Fixed deposits',OI(f,'fds'),(+f.principal||0)+((f.interestPayout||'cumulative')==='cumulative'?(c.accrued||0):0))}
+  const so=ownerOfSecurity('share');for(const h of shareView())add('Shares',so[h.key]||{m:primaryId(),pct:100,co:''},h.val!=null?h.val:h.cost);
+  const mo=ownerOfSecurity('mf');for(const h of mfView())add('Mutual funds',mo[h.key]||{m:primaryId(),pct:100,co:''},h.val!=null?h.val:h.cost);
+  for(const b of list('bondhold').filter(b=>!b.sold))add('Bonds & debentures',OI(b,'bondhold'),+b.price||+b.cost||0);
+  for(const s of list('savings'))add('Small savings',OI(s,'savings'),+s.balance||+s.principal||0);
+  for(const p of list('properties'))add('Real estate',OI(p,'properties'),+p.value||0);
+  for(const g of list('gold').filter(g=>g.use!=='Personal use'))add('Gold & other',OI(g,'gold'),+g.value||+g.cost||0);
+  const used=ids.filter(i=>Object.values(rows).some(r=>r[i]));return{ids:used,names,rows}}
+REPORTS2.famwealth=['Family wealth — member-wise and consolidated',()=>{const F=familyWealth();const cls=Object.keys(F.rows);const rows=cls.map(c=>[c,...F.ids.map(i=>inr(r2(F.rows[c][i]||0))),inr(r2(F.ids.reduce((s,i)=>s+(F.rows[c][i]||0),0)))]);
+  rows.push(['Total',...F.ids.map(i=>inr(r2(cls.reduce((s,c)=>s+(F.rows[c][i]||0),0)))),inr(r2(cls.reduce((s,c)=>s+F.ids.reduce((x,i)=>x+(F.rows[c][i]||0),0),0)))]);
+  return{head:['Asset class',...F.ids.map(i=>F.names[i]),'Consolidated'],rows,notes:'Each asset is split by the owner and ownership % recorded on it (joint holders share the balance). Shares and mutual funds follow the owner of their first recorded purchase. Values use prices you entered or fetched; unpriced holdings are at cost. Personal-use jewellery/items and liabilities are excluded, as in Net worth.'}}];
+const _em=REPORTS2.emergency;
+REPORTS2.emergency=['Emergency family summary',()=>{const base=_em[1]();const nm=r=>r&&r.nominee?'  | Nominee: '+r.nominee:'';const rows=[];
+  for(const a of list('accounts'))rows.push(['Bank account',accountLabel(a.id)+' — '+(a.balance!=null?inr(a.balance):'')+nm(a)]);
+  for(const f of list('fds').filter(f=>f.status==='active'))rows.push(['FD',(f.bank||'')+' '+(f.fdNo||'')+' — '+inr(f.principal)+' matures '+fmtDate(f.maturityDate)+nm(f)]);
+  for(const h of list('sharehold'))rows.push(['Shares',h.name+' ×'+fmt(h.qty,0)+nm(h)]);
+  for(const h of list('mfhold'))rows.push(['Mutual fund',h.scheme+' folio '+(h.folio||'')+nm(h)]);
+  for(const s of list('savings'))rows.push(['Small savings',s.scheme+' '+(s.number||'')+nm(s)]);
+  for(const p of list('properties'))rows.push(['Property',p.name+' — '+(p.address||'')+nm(p)]);
+  for(const i of list('insurance'))rows.push(['Insurance',(i.insurer||'')+' '+(i.policy||'')+(i.nominee?'  | Nominee: '+i.nominee:'')]);
+  const P=settings().profile||{};const top=base.rows.slice(0,6);return{...base,rows:[...top,...rows]}}];
 
 /* ===== Help centre, narrated video-style tutorials, voice, offline Ask assistant ===== */
 const HELP=[
@@ -2456,7 +2618,7 @@ const HELP=[
  {k:'backup restore export json encrypted device transfer',t:'Backup, restore and moving to a new device',go:'settings',a:'In Settings & Backup press Download backup, ideally protected with a passphrase. On the new device create a login, then use Restore. Browsers do not back up your data automatically — clearing browser data or changing device without a backup loses it.'},
  {k:'sample demo data remove',t:'Sample data',go:'home',a:'Load fictional sample data from the dashboard to explore. Every sample record is marked and one button removes all of it.'}];
 const TUTS=[
- ['Getting started',[['Welcome','Welcome to Retirement Wealth Manager. Everything stays on this device and works without internet.','home'],['Your profile','Start with My Profile. Enter your date of birth and PAN, and add your spouse and nominee. The date of birth decides senior-citizen tax benefits.','profile'],['Add a bank account','Open Bank Accounts and add each account. The account number is stored masked on screen.','accounts'],['Try sample data','If you want to explore first, load the fictional sample data from the dashboard. You can remove it with one button.','home']]],
+ ['Getting started',[['Welcome','Welcome to WealthSaathi 360. Everything stays on this device and works without internet.','home'],['Your profile','Start with My Profile. Enter your date of birth and PAN, and add your spouse and nominee. The date of birth decides senior-citizen tax benefits.','profile'],['Add a bank account','Open Bank Accounts and add each account. The account number is stored masked on screen.','accounts'],['Try sample data','If you want to explore first, load the fictional sample data from the dashboard. You can remove it with one button.','home']]],
  ['Upload a bank statement',[['Choose the account','Open Import bank statement and choose the account the statement belongs to.','import'],['Upload the file','Upload a PDF, Excel or CSV statement. If the PDF has a password, type it. It is never saved.','import'],['Check the extraction','The app shows how many transactions it found and whether opening balance plus credits minus debits equals the closing balance. A green Verified badge means the numbers tie.','import'],['Review and approve','Each line has a suggested category with a confidence level. Approve the high confidence ones together, and check the medium and low ones yourself.','import'],['Post to registers','Press Post. Only approved lines reach the pension, interest, dividend, expense and other registers. You can reverse an import later.','import']]],
  ['Upload demat and other statements',[['Open the uploader','Open Upload statements and documents.','docs'],['Upload','Upload a demat holding statement, mutual fund CAS, Form 26AS, AIS, Form 16A, or an FD certificate.','docs'],['Edit the preview','The app guesses the type and shows what it read. Correct any value in the preview. Scanned documents need the optional offline OCR files; otherwise enter values by hand.','docs'],['Confirm','Press Post. Holdings go to the share and mutual fund holdings, tax data goes to reconciliation.','docs']]],
  ['Shares and mutual funds',[['Record purchases','Open Shares and the buy sell register. Enter each purchase with brokerage and charges.','reg/sharetx'],['Enter prices','On the Shares page type today’s price for each share. The app never fetches prices from the internet.','shares'],['Mutual funds','For mutual funds record each SIP and purchase, then type the latest NAV on the Mutual funds page to see gain and XIRR.','mf'],['Capital gains','Capital Gains shows realised short and long term gains, matched lot by lot.','capgains']]],
@@ -2533,6 +2695,51 @@ ACT.askmic=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognitio
 /* floating help buttons */
 (function fab(){if(document.querySelector('.fab'))return;const d=document.createElement('div');d.className='fab noprint';d.innerHTML='<button title="Read this page aloud" aria-label="Read this page aloud" data-act="speakpage">🔊</button><button title="Ask the assistant" aria-label="Ask the assistant" data-act="gofab" data-to="ask">💬</button><button title="Help and video guide" aria-label="Help and video guide" data-act="gofab" data-to="help">❓</button>';document.body.appendChild(d)})();
 ACT.gofab=b=>go(b.dataset.to);
+/* ---- Field guide: shows (and optionally speaks) what to enter in the field you tap ---- */
+const FIELDHELP=[
+ [/^date$|date of|^as of|from date|to date|maturity|start date|purchase date|sale date|payment date/i,'Enter the date this happened, as on the statement or document. Use the date picker.'],
+ [/amount|value|price|principal|balance|premium|rent|salary|pension|gross|net|tds|tax|charges|brokerage|cost|outstanding|emi|deposit/i,'Enter the money amount in rupees, numbers only, without commas. Use the figure printed on your statement or certificate.'],
+ [/^category$|expense head|head$/i,'Choose or type the expense head, such as Food and dining, Groceries, Transport, Medical, Education or Utilities.'],
+ [/description|narration|remarks?|notes?|particulars/i,'Write a short description. For bank entries this is the narration printed on your statement.'],
+ [/^account|bank account|credited to|paid from/i,'Choose the bank account this entry belongs to. If it is not listed, add it first under Bank Accounts.'],
+ [/folio/i,'Enter the mutual fund folio number exactly as printed on your statement.'],
+ [/scheme/i,'Enter the full mutual fund scheme name, including plan and option, for example Direct Growth.'],
+ [/units|quantity|qty/i,'Enter the number of units or shares. Decimals are allowed for mutual fund units.'],
+ [/nav/i,'Enter the net asset value per unit on that date, from your statement or the fund house.'],
+ [/security|company|stock|share name/i,'Enter the company or security name as shown in your demat statement or contract note.'],
+ [/isin/i,'Enter the twelve character ISIN code, starting with IN, from your demat or fund statement.'],
+ [/\bpan\b/i,'Enter the ten character PAN: five letters, four digits, one letter.'],
+ [/\bname\b|holder|owner|member|nominee|spouse|insurer|issuer|bank$|deductor|tenant/i,'Enter or choose the name exactly as in your records. For a nominee, enter the person named in the document.'],
+ [/rate|interest|%|percent/i,'Enter the percentage per year, for example 7.1 for seven point one percent.'],
+ [/fd no|number|policy|certificate|ref|account no|folio no|id\b/i,'Enter the reference number printed on the document, without spaces if possible.'],
+ [/financial year|^fy$/i,'Choose the financial year, from April to March, that this entry relates to.'],
+ [/address|location|city|property/i,'Enter the name or address that will let you recognise this asset later.'],
+ [/phone|mobile|contact/i,'Enter a phone number where you or your family can be reached.'],
+ [/password|passphrase/i,'Type your password. It is never stored in readable form and never leaves this device.'],
+ [/search|find|filter|q$/i,'Type a few letters to filter the list.']
+];
+function fhLabel(el){let t='';const fld=el.closest&&el.closest('.fld,.field,label');if(fld){const l=fld.querySelector('label');if(l)t=l.textContent}
+  if(!t&&el.id){const l=document.querySelector('label[for="'+el.id+'"]');if(l)t=l.textContent}
+  if(!t)t=el.getAttribute('aria-label')||el.placeholder||el.title||'';
+  if(!t){const th=el.closest('td')&&el.closest('table')&&[...el.closest('table').querySelectorAll('th')][el.closest('td').cellIndex];if(th)t=th.textContent}
+  return String(t).replace(/\*/g,'').replace(/\s+/g,' ').trim()}
+function fhText(el){const lab=fhLabel(el);if(!lab&&el.type!=='search')return null;let h='';
+  const own=el.dataset&&el.dataset.help;if(own)h=own;
+  if(!h){const r=FIELDHELP.find(x=>x[0].test(lab));if(r)h=r[1]}
+  if(!h){h=el.tagName==='SELECT'?'Choose one option from the list.':el.type==='date'?'Enter a date using the date picker.':el.type==='number'?'Enter a number.':'Type the value for '+lab.toLowerCase()+'.'}
+  if(el.tagName==='SELECT'){const o=[...el.options].map(x=>x.text.trim()).filter(Boolean);if(o.length&&o.length<=8)h+=' Options: '+o.join(', ')+'.';else if(o.length)h+=' There are '+o.length+' options; the current one is '+(el.selectedOptions[0]?el.selectedOptions[0].text.trim():'none')+'.'}
+  if(el.required||/\*/.test((el.closest('.fld')||{textContent:''}).textContent.slice(0,80)))h+=' This field is required.';
+  return{lab:lab||'Search',h}}
+let FH_LAST=null;const fhOn=()=>{try{return localStorage.getItem('ws360.fieldvoice')!=='0'}catch(e){return true}};
+function fhBar(){let b=document.getElementById('fieldhelp');if(!b){b=document.createElement('div');b.id='fieldhelp';b.setAttribute('role','status');b.setAttribute('aria-live','polite');document.body.appendChild(b)}return b}
+document.addEventListener('focusin',e=>{const el=e.target;if(!el||!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)||/^(checkbox|radio|file|button|submit|hidden)$/.test(el.type))return;
+  if(document.getElementById('fieldhelp')&&document.getElementById('fieldhelp').contains(el))return;
+  const x=fhText(el);if(!x||FH_LAST===el)return;FH_LAST=el;const b=fhBar();
+  b.innerHTML=`<div class="fhtxt"><b>${esc(x.lab)}</b> — ${esc(x.h)}</div><button type="button" id="fhv" title="Voice on/off" aria-label="Turn spoken field help on or off">${fhOn()?'🔊':'🔇'}</button><button type="button" id="fhx" aria-label="Hide field help">✕</button>`;b.classList.add('on');document.body.classList.add('fh-on');setTimeout(()=>{try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},60);
+  if(fhOn()&&canSpeak()){say(x.lab+'. '+x.h)}});
+document.addEventListener('focusout',e=>{setTimeout(()=>{const a=document.activeElement;if(!a||!/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)){FH_LAST=null;const b=document.getElementById('fieldhelp');if(b)b.classList.remove('on');document.body.classList.remove('fh-on');stopSay()}},250)});
+document.addEventListener('click',e=>{const t=e.target;if(t&&t.id==='fhv'){try{const on=fhOn();localStorage.setItem('ws360.fieldvoice',on?'0':'1');t.textContent=on?'🔇':'🔊';if(on)stopSay();else if(FH_LAST){const x=fhText(FH_LAST);if(x)say(x.lab+'. '+x.h)}}catch(_){}}
+  if(t&&t.id==='fhx'){const b=document.getElementById('fieldhelp');if(b)b.classList.remove('on');document.body.classList.remove('fh-on');stopSay()}});
 
 /* ===== boot ===== */
 (async function boot(){
@@ -2544,5 +2751,10 @@ ACT.gofab=b=>go(b.dataset.to);
     document.getElementById('auth').innerHTML='<div class="authwrap"><div class="authbox"><h2>Cannot start</h2><div class="alert a-bad">'+esc(e.message||String(e))+'</div><p class="small">If you opened this file in a private/incognito window, local storage may be disabled. Use a normal window.</p></div></div>';
   }
 })();
+
+/* PWA: register the service worker only when served over https/localhost and sw.js exists; offer an Install button */
+(function(){let dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;window.__installPrompt=e;const b=document.getElementById('pwa-install');if(b)b.classList.remove('hide')});
+ window.addEventListener('appinstalled',()=>{window.__installPrompt=null});
+ if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){navigator.serviceWorker.register('sw.js').then(()=>{window.__swOk=true}).catch(()=>{})}})();
 
 </script></body></html>
