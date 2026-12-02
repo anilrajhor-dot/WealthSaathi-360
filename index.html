@@ -69,6 +69,10 @@ body:has(#shell.hide) .fab{display:none}
 #fieldhelp{pointer-events:none}#fieldhelp button{pointer-events:auto}body.fh-on{padding-bottom:96px}#fieldhelp.on{display:flex}#fieldhelp .fhtxt{flex:1}#fieldhelp button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;min-width:36px;height:36px;font-size:1rem;cursor:pointer}
 @media(min-width:900px){#fieldhelp{left:50%;right:auto;transform:translateX(-50%);width:min(720px,92vw)}}
 @media print{#fieldhelp{display:none!important}}
+#updbar{position:fixed;left:8px;right:8px;top:8px;z-index:300;background:#0f3d52;color:#fff;border-radius:12px;padding:.6rem .8rem;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:.92rem}
+.badge{display:inline-block;border-radius:6px;padding:0 .4rem;font-size:.75rem}
+
+.kpi .v{overflow-wrap:anywhere;font-size:clamp(1.05rem,5.2vw,1.5rem)}
 
 </style></head><body>
 <div id="auth"></div>
@@ -2139,7 +2143,7 @@ function netWorth(){
   return{classes:C,assets,cost,liab,net:assets-liab,personal:pu,invest:assets-C[0].v}}
 const CCOL=['#0f5e7a','#2e8b57','#c47f00','#7a4fb3','#b3261e','#3a86c8','#8a6d3b','#5b6b75'];
 function donut(items){const tot=items.reduce((s,i)=>s+Math.max(0,i.v),0);if(!tot)return'<div class="muted small">No data yet.</div>';
-  let a=-Math.PI/2;const R=70,r=42;let paths='';items.forEach((it,i)=>{const f=Math.max(0,it.v)/tot;if(f<=0)return;const b=a+f*2*Math.PI;const lg=f>0.5?1:0;
+  let a=-Math.PI/2;const R=70,r=(typeof ST!=='undefined'&&ST.pie)?0.01:42;let paths='';items.forEach((it,i)=>{const f=Math.max(0,it.v)/tot;if(f<=0)return;const b=a+f*2*Math.PI;const lg=f>0.5?1:0;
     const p=(ang,rad)=>[100+rad*Math.cos(ang),100+rad*Math.sin(ang)];const [x1,y1]=p(a,R),[x2,y2]=p(b,R),[x3,y3]=p(b,r),[x4,y4]=p(a,r);
     paths+=f>=0.9999?`<circle cx="100" cy="100" r="${(R+r)/2}" fill="none" stroke="${CCOL[i%8]}" stroke-width="${R-r}"/>`:`<path d="M${x1},${y1} A${R},${R} 0 ${lg} 1 ${x2},${y2} L${x3},${y3} A${r},${r} 0 ${lg} 0 ${x4},${y4}Z" fill="${CCOL[i%8]}"/>`;a=b});
   return`<div class="row" style="align-items:center"><svg viewBox="0 0 200 200" width="170" height="170" role="img" aria-label="Allocation chart">${paths}</svg><div class="small">${items.map((it,i)=>`<div><span style="display:inline-block;width:11px;height:11px;background:${CCOL[i%8]};border-radius:2px;margin-right:6px"></span>${esc(it.l)} — <b>${fmt(it.v/tot*100,1)}%</b> <span class="muted">(${inr(it.v)})</span></div>`).join('')}</div></div>`}
@@ -2740,6 +2744,227 @@ document.addEventListener('focusin',e=>{const el=e.target;if(!el||!/^(INPUT|SELE
 document.addEventListener('focusout',e=>{setTimeout(()=>{const a=document.activeElement;if(!a||!/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)){FH_LAST=null;const b=document.getElementById('fieldhelp');if(b)b.classList.remove('on');document.body.classList.remove('fh-on');stopSay()}},250)});
 document.addEventListener('click',e=>{const t=e.target;if(t&&t.id==='fhv'){try{const on=fhOn();localStorage.setItem('ws360.fieldvoice',on?'0':'1');t.textContent=on?'🔇':'🔊';if(on)stopSay();else if(FH_LAST){const x=fhText(FH_LAST);if(x)say(x.lab+'. '+x.h)}}catch(_){}}
   if(t&&t.id==='fhx'){const b=document.getElementById('fieldhelp');if(b)b.classList.remove('on');document.body.classList.remove('fh-on');stopSay()}});
+
+/* =====================================================================
+   WealthSaathi 360 - v2.0 upgrade layer
+   Calculators, member/period reports, dashboard trends, alerts clarity,
+   document expiry, PWA update + storage warnings, tax completeness notes,
+   security explainer, assistant extras.
+   ===================================================================== */
+const APPVER='2.0.0';
+const RUP=x=>'₹'+fmt(Math.round(x),0), PC=(x,d=2)=>(Number.isFinite(x)?x.toFixed(d):'-')+'%';
+const yrs0=n=>n+' year'+(n===1?'':'s');
+
+/* ---------- 1. Financial calculators ---------- */
+function fvMonthly(m,rate,years,step){let bal=0,pm=m;const r=rate/1200;for(let i=1;i<=Math.round(years*12);i++){bal=(bal+pm)*(1+r)-0;if(i%12===0)pm*=1+(step||0)/100}return bal}
+function fvMonthlyStart(m,rate,years,step){let bal=0,pm=m;const r=rate/1200;for(let i=1;i<=Math.round(years*12);i++){bal=(bal+pm)*(1+r);if(i%12===0)pm*=1+(step||0)/100}return bal}
+const emiOf=(P,rate,n)=>{const r=rate/1200;return r===0?P/n:P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1)};
+const sipFactor=(rate,years)=>fvMonthlyStart(1,rate,years,0);
+function amort(P,rate,n,emi,extra){let bal=P,months=0,int=0;const r=rate/1200;const yr=[];let yi=0,yp=0;
+  while(bal>0.005&&months<1200){const i=bal*r;let pr=emi-i+(extra||0);if(pr<=0&&!(extra>0)){return{months:Infinity,int:Infinity,yr}}if(pr>bal)pr=bal;bal-=pr;int+=i;months++;yi+=i;yp+=pr;if(months%12===0){yr.push([months/12,yp,yi,bal]);yi=0;yp=0}}
+  if(months%12)yr.push([Math.ceil(months/12),yp,yi,bal]);return{months,int,yr}}
+const CALCS={
+ retire:{t:'Retirement corpus',d:'How much you may need at retirement and what you must save each month.',
+  f:[['age','Current age',40],['rage','Retirement age',60],['life','Plan up to age',90],['exp','Monthly expenses today (₹)',50000],['infl','Inflation % a year',6],['pre','Expected return before retirement % a year',10],['post','Expected return after retirement % a year',7],['have','Savings already set aside for retirement (₹)',1000000],['sip','Monthly saving you make now (₹)',20000]],
+  run:v=>{const n=v.rage-v.age,L=v.life-v.rage;if(n<0||L<=0)return{err:'Retirement age must be at or above current age, and planning age above retirement age.'};
+   const E=v.exp*12*Math.pow(1+v.infl/100,n);let need=0;for(let k=0;k<L;k++)need+=E*Math.pow((1+v.infl/100)/(1+v.post/100),k);
+   const proj=v.have*Math.pow(1+v.pre/100,n)+fvMonthlyStart(v.sip,v.pre,n,0);const gap=need-proj;const extra=gap>0&&n>0?gap/sipFactor(v.pre,n):0;
+   return{res:[['Monthly expenses at retirement (inflated)',RUP(E/12)],['Corpus needed at retirement',RUP(need)],['Projected corpus from your savings',RUP(proj)],[gap>0?'Shortfall':'Surplus',RUP(Math.abs(gap))],['Extra monthly saving to close shortfall',gap>0?RUP(extra):'None needed']],note:'Withdrawals assumed at the start of each year, rising with inflation, until the planning age. Returns are assumptions, not guarantees.'}}},
+ sip:{t:'Monthly investment / SIP',d:'Value of a regular monthly investment, with optional yearly step-up.',
+  f:[['m','Monthly investment (₹)',10000],['rate','Expected return % a year',12],['yrs','Investment period (years)',15],['step','Yearly increase in SIP %',0]],
+  run:v=>{const fv=fvMonthlyStart(v.m,v.rate,v.yrs,v.step);let inv=0,pm=v.m;for(let i=1;i<=Math.round(v.yrs*12);i++){inv+=pm;if(i%12===0)pm*=1+v.step/100}
+   return{res:[['Total invested',RUP(inv)],['Projected value',RUP(fv)],['Projected gain',RUP(fv-inv)]],note:'Market-linked returns vary and can be negative. This is a projection using the rate you entered.'}}},
+ compound:{t:'Compound interest',d:'Growth of a lump sum with optional monthly additions.',
+  f:[['p','Amount invested (₹)',100000],['rate','Interest rate % a year',7],['yrs','Years',10],['freq','Compounding times a year (1, 2, 4, 12)',4],['add','Monthly addition (₹, optional)',0]],
+  run:v=>{const r=v.rate/100,f=v.freq||1;let val=v.p*Math.pow(1+r/f,f*v.yrs);if(v.add){const rm=Math.pow(1+r/f,f/12)-1;val+=rm===0?v.add*v.yrs*12:v.add*(Math.pow(1+rm,v.yrs*12)-1)/rm*(1+rm)}
+   const inv=v.p+v.add*v.yrs*12;return{res:[['Total put in',RUP(inv)],['Maturity value',RUP(val)],['Interest earned',RUP(val-inv)]],note:'Interest taxable as per your slab; not deducted here.'}}},
+ inflation:{t:'Inflation impact',d:'What a price or amount will be, and what money will buy, in future.',
+  f:[['amt','Amount or cost today (₹)',100000],['infl','Inflation % a year',6],['yrs','Years',15]],
+  run:v=>{const fut=v.amt*Math.pow(1+v.infl/100,v.yrs),pp=v.amt/Math.pow(1+v.infl/100,v.yrs);return{res:[['Same item will cost',RUP(fut)],['₹ '+Math.round(v.amt).toLocaleString('en-IN')+' will buy only what this buys today',RUP(pp)],['Purchasing power lost',PC((1-pp/v.amt)*100,1)]],note:'Actual inflation differs by item and year.'}}},
+ emi:{t:'Loan EMI',d:'Monthly instalment, interest cost and yearly repayment schedule.',
+  f:[['p','Loan amount (₹)',2500000],['rate','Interest rate % a year',9],['yrs','Tenure (years)',15]],
+  run:v=>{const n=Math.round(v.yrs*12),e=emiOf(v.p,v.rate,n),a=amort(v.p,v.rate,n,e);return{res:[['Monthly EMI',RUP(e)],['Total interest',RUP(e*n-v.p)],['Total payment',RUP(e*n)]],tbl:{head:['Year','Principal paid','Interest paid','Balance'],rows:a.yr.map(y=>[y[0],RUP(y[1]),RUP(y[2]),RUP(y[3])])},note:'Fixed-rate reducing-balance method. Floating-rate loans change; charges and insurance are not included.'}}},
+ loanrepay:{t:'Loan repayment / prepayment',d:'How much interest and time you save by paying extra every month.',
+  f:[['p','Outstanding loan (₹)',2000000],['rate','Interest rate % a year',9],['emi','Your present EMI (₹)',25000],['extra','Extra payment every month (₹)',5000]],
+  run:v=>{const a=amort(v.p,v.rate,0,v.emi,0),b=amort(v.p,v.rate,0,v.emi,v.extra);if(!isFinite(a.months))return{err:'The EMI is not enough to cover the monthly interest. Increase the EMI.'};
+   return{res:[['Months left, as now',a.months+' ('+(a.months/12).toFixed(1)+' years)'],['Interest to pay, as now',RUP(a.int)],['Months left with extra payment',b.months+' ('+(b.months/12).toFixed(1)+' years)'],['Interest with extra payment',RUP(b.int)],['Interest saved',RUP(a.int-b.int)],['Time saved',(a.months-b.months)+' months']],note:'Check your lender for prepayment charges and how extra payments are applied.'}}},
+ fd:{t:'FD maturity',d:'Maturity value of a fixed deposit.',
+  f:[['p','Deposit (₹)',500000],['rate','Interest rate % a year',7.1],['yrs','Period (years)',5],['freq','Compounding times a year (4 = quarterly, 0 = simple interest)',4]],
+  run:v=>{const t=v.yrs;let mat;if(!v.freq)mat=v.p*(1+v.rate/100*t);else mat=v.p*Math.pow(1+v.rate/100/v.freq,v.freq*t);return{res:[['Maturity value',RUP(mat)],['Interest earned',RUP(mat-v.p)],['Effective yield a year',PC((Math.pow(mat/v.p,1/t)-1)*100)]],note:'Bank-specific day counts can change the result slightly. Interest is taxable and TDS may apply. Use the Fixed Deposits page for your actual FDs.'}}},
+ ppf:{t:'PPF',d:'Public Provident Fund growth with yearly deposits.',
+  f:[['dep','Deposit each year (₹, max 1,50,000)',150000],['rate','Interest rate % a year (reviewed every quarter)',7.1],['yrs','Years (15 minimum)',15]],
+  run:v=>{let bal=0;const d=Math.min(v.dep,150000);for(let i=0;i<v.yrs;i++)bal=(bal+d)*(1+v.rate/100);const inv=d*v.yrs;return{res:[['Total deposited',RUP(inv)],['Maturity value',RUP(bal)],['Interest earned (tax-free under current rules)',RUP(bal-inv)]],note:'Assumes the deposit is made at the start of each year at the rate you enter. The government sets the actual rate; check current rules.'}}},
+ rd:{t:'Recurring deposit',d:'Maturity value of a monthly recurring deposit.',
+  f:[['m','Monthly deposit (₹)',10000],['rate','Interest rate % a year',6.5],['months','Months',60]],
+  run:v=>{let mat=0;for(let i=1;i<=v.months;i++)mat+=v.m*Math.pow(1+v.rate/400,4*(v.months-i+1)/12);const inv=v.m*v.months;return{res:[['Total deposited',RUP(inv)],['Maturity value',RUP(mat)],['Interest earned',RUP(mat-inv)]],note:'Quarterly compounding as commonly used by banks; your bank may differ slightly.'}}},
+ edu:{t:'Education planning',d:'Future cost of education and the saving needed.',
+  f:[['cost','Cost of the course today (₹)',2000000],['yrs','Years until the course starts',10],['einf','Education cost inflation % a year',8],['have','Already saved for this (₹)',200000],['ret','Expected return % a year',10]],
+  run:v=>{const fut=v.cost*Math.pow(1+v.einf/100,v.yrs),hv=v.have*Math.pow(1+v.ret/100,v.yrs),gap=Math.max(0,fut-hv);const sip=gap/sipFactor(v.ret,v.yrs),lump=gap/Math.pow(1+v.ret/100,v.yrs);
+   return{res:[['Estimated cost when needed',RUP(fut)],['Your savings will grow to',RUP(hv)],['Gap',RUP(gap)],['Monthly saving needed',RUP(sip)],['Or one-time amount today',RUP(lump)]],note:'Course fees can rise faster or slower than assumed. Currency changes matter for study abroad.'}}},
+ medical:{t:'Medical emergency fund',d:'A reserve for health emergencies and living costs.',
+  f:[['ess','Essential monthly expenses (₹)',50000],['mon','Months of cover wanted',6],['prem','Yearly health insurance premium (₹)',40000],['buf','Likely uncovered medical cost: deductible, co-pay, exclusions (₹)',200000],['cover','Health insurance cover you hold (₹)',1000000],['have','Emergency fund already set aside (₹)',100000]],
+  run:v=>{const target=v.ess*v.mon+v.buf,gap=Math.max(0,target-v.have);return{res:[['Living-cost reserve',RUP(v.ess*v.mon)],['Medical buffer',RUP(v.buf)],['Emergency fund target',RUP(target)],['Already set aside',RUP(v.have)],['Shortfall',RUP(gap)],['Health cover as multiple of yearly expenses',(v.cover/(v.ess*12)).toFixed(1)+'×']],note:'A planning aid only. The adequate amount depends on your health, age, city and policy terms.'}}},
+ goal:t_goal()};
+function t_goal(){return{t:'Goal-based savings',d:'Monthly saving needed for any goal such as a car, wedding or travel.',
+  f:[['tgt','Goal amount in today\'s money (₹)',1000000],['yrs','Years to goal',5],['infl','Inflation % a year',6],['have','Already saved (₹)',100000],['ret','Expected return % a year',8]],
+  run:v=>{const fut=v.tgt*Math.pow(1+v.infl/100,v.yrs),hv=v.have*Math.pow(1+v.ret/100,v.yrs),gap=Math.max(0,fut-hv);return{res:[['Goal amount when needed',RUP(fut)],['Your savings will grow to',RUP(hv)],['Gap',RUP(gap)],['Monthly saving needed',RUP(gap/sipFactor(v.ret,v.yrs))],['Or one-time amount today',RUP(gap/Math.pow(1+v.ret/100,v.yrs))]],note:'Projection from the assumptions entered; investment returns are not assured.'}}}}
+ST.calc=ST.calc||'retire';
+function calcRun(){const id=ST.calc,C=CALCS[id];const v={};let bad=null;for(const f of C.f){const el=$('#cf-'+f[0]);const x=parseFloat(el&&el.value);if(!Number.isFinite(x)||x<0){bad=f[1];v[f[0]]=0}else v[f[0]]=x}
+  const out=$('#cres');if(!out)return;const asm=$('#casm');
+  if(bad){out.innerHTML='<div class="alert a-warn">Enter a valid number (zero or more) for: '+esc(bad)+'</div>';return}
+  let r;try{r=C.run(v)}catch(e){r={err:'Could not calculate: '+e.message}}
+  if(r.err){out.innerHTML='<div class="alert a-warn">'+esc(r.err)+'</div>';return}
+  out.innerHTML=`<div class="grid g3">${r.res.map(x=>kpi(esc(x[0]),x[1])).join('')}</div>${r.tbl?tbl(r.tbl.head,r.tbl.rows.map(x=>'<tr>'+x.map(c=>tc(esc(c))).join('')+'</tr>')):''}<p class="small muted"><b>Note:</b> ${esc(r.note||'')} This is a projection based on the assumptions shown, not a guaranteed return or financial advice.</p>`;
+  if(asm)asm.innerHTML=C.f.map(f=>`<tr>${tc(esc(f[1]))}${tc(esc(String(v[f[0]])),1)}</tr>`).join('')}
+VIEWS.calcs=async()=>{const id=ST.calc,C=CALCS[id];
+  setMain(`<h1>Financial calculators</h1><p class="small muted">Change any assumption — results update instantly. Nothing is saved or sent anywhere.</p>
+  <div class="row" style="flex-wrap:wrap;gap:.35rem;margin:.5rem 0">${Object.keys(CALCS).map(k=>`<button class="btn sm${k===id?' primary':''}" data-act="calcpick" data-k="${k}">${esc(CALCS[k].t)}</button>`).join('')}</div>
+  <div class="card"><h2>${esc(C.t)}</h2><p class="small muted">${esc(C.d)}</p><div class="grid g3">${C.f.map(f=>`<div class="fld"><label class="f">${esc(f[1])}</label><input type="number" step="any" min="0" id="cf-${f[0]}" value="${f[2]}"></div>`).join('')}</div></div>
+  <h2 style="margin-top:1rem">Result</h2><div id="cres"></div>
+  <h2 style="margin-top:1rem">Assumptions used</h2><div class="card"><div class="tblwrap"><table class="tbl"><thead><tr><th>Assumption / input</th><th class="num">Value</th></tr></thead><tbody id="casm"></tbody></table></div><p class="small muted">Projected figures are not guaranteed. Inflation and returns change every year.</p></div>`);
+  document.querySelectorAll('[id^=cf-]').forEach(e=>e.addEventListener('input',calcRun));calcRun()};
+ACT.calcpick=b=>{ST.calc=b.dataset.k;VIEWS.calcs()};
+if(!NAV[0][1].some(x=>x[0]==='calcs')){const i=NAV[0][1].findIndex(x=>x[0]==='planning');NAV[0][1].splice(i<0?NAV[0][1].length:i+1,0,['calcs','Financial calculators'])}
+if(typeof buildNav==='function'&&document.getElementById('nav')&&document.getElementById('nav').innerHTML)try{buildNav()}catch(e){}
+
+/* ---------- 2. Member-wise balance, reports with member filter ---------- */
+ST.repMid=ST.repMid||'all';
+const memName=id=>id==='all'?'All family members (consolidated)':memberName(id);
+function memberBalance(mid){const F=familyWealth();const assets={};for(const c of Object.keys(F.rows)){const v=mid==='all'?F.ids.reduce((s,i)=>s+(F.rows[c][i]||0),0):(F.rows[c][mid]||0);if(v)assets[c]=v}
+  const liab=[];for(const l of list('liabilities')){const f=mid==='all'?1:fracFor(l,'liabilities',mid);if(f&&+l.outstanding)liab.push([(l.kind||l.type||'Liability')+' '+(l.lender||l.name||''),(+l.outstanding||0)*f])}
+  for(const p of list('properties')){const f=mid==='all'?1:fracFor(p,'properties',mid);if(f&&+p.loanOutstanding)liab.push(['Loan on '+p.name,(+p.loanOutstanding||0)*(mid==='all'?(ownerInfo(p,'properties').pct<100?1:1):f)])}
+  const A=Object.values(assets).reduce((s,x)=>s+x,0),Lb=liab.reduce((s,x)=>s+x[1],0);return{assets,liab,A,L:Lb,net:A-Lb}}
+function memberPick(){return ST.repMid||'all'}
+REPORTS2.balsheet=['Personal balance sheet (selected member)',()=>{const mid=memberPick()==='all'?primaryId():memberPick();const B=memberBalance(mid);const rows=[['ASSETS',''],...Object.entries(B.assets).map(([k,v])=>['  '+k,Math.round(v*100)/100]),['Total assets',B.A],['LIABILITIES',''],...(B.liab.length?B.liab.map(x=>['  '+x[0],Math.round(x[1]*100)/100]):[['  None recorded','']]),['Total liabilities',B.L],['NET WORTH',B.net]];
+  return{head:['Particulars for '+memberName(mid)+' as on '+fmtDate(today()),'₹'],rows,notes:'Only this member\'s share of jointly owned assets is included. Values use prices you entered or fetched; unpriced holdings are at cost. Choose another member with the member filter.'}}];
+REPORTS2.balsheetfam=['Family balance sheet (all members, joint assets not double counted)',()=>{const F=familyWealth();const cls=Object.keys(F.rows);const L={};F.ids.forEach(i=>L[i]=memberBalance(i).L);const head=['As on '+fmtDate(today()),...F.ids.map(i=>F.names[i]),'Family total'];
+  const row=(n,f)=>[n,...F.ids.map(i=>f(i)),F.ids.reduce((s,i)=>s+f(i),0)];const rows=[['ASSETS'],...cls.map(c=>row('  '+c,i=>Math.round((F.rows[c][i]||0)*100)/100)),row('Total assets',i=>cls.reduce((s,c)=>s+(F.rows[c][i]||0),0)),row('Total liabilities',i=>L[i]||0),row('NET WORTH',i=>cls.reduce((s,c)=>s+(F.rows[c][i]||0),0)-(L[i]||0))].map(r=>r.map(c=>typeof c==='number'?Math.round(c*100)/100:c));
+  return{head,rows,notes:'Each joint asset is split once by ownership percentage, so family totals equal the sum of members. Liabilities follow owner/co-owner records.'}}];
+REPORTS2.incexp=['Income & expenditure statement',()=>{const mid=memberPick(),fy=ST.fy;const I=incomeByHead(fy,mid),ex={};let te=0;for(const r of list('expenses').filter(r=>r.fy===fy)){const f=fracFor(r,'expenses',mid);if(!f)continue;const k=expCat(r);ex[k]=(ex[k]||0)+(+r.amount||0)*f;te+=(+r.amount||0)*f}
+  const inc=[['Pension & retirement benefits',I.pension],['Interest',I.interestAll],['Dividends',I.dividends],['Bond / debenture income',I.bonds],['Rent',I.rent],['Other income',I.other]];const ti=inc.reduce((s,x)=>s+x[1],0);
+  const rows=[['INCOME (gross, as recorded)',''],...inc.filter(x=>x[1]).map(x=>['  '+x[0],Math.round(x[1]*100)/100]),['Total income',Math.round(ti*100)/100],['EXPENDITURE',''],...Object.entries(ex).sort((a,b)=>b[1]-a[1]).map(([k,v])=>['  '+k,Math.round(v*100)/100]),['Total expenditure',Math.round(te*100)/100],['SURPLUS / (DEFICIT)',Math.round((ti-te)*100)/100],['Savings rate',ti>0?PC((ti-te)/ti*100,1):'n/a']];
+  return{head:['FY '+fy+' — '+memberName(mid==='all'?'all':mid).replace('All family members (consolidated)','All family members'),'₹'],rows,notes:'Income is gross (before TDS). Expenditure is what you recorded or approved from bank statements; cash spending not recorded is missing. Investment purchases are not expenditure.'}}];
+REPORTS2.alloc=['Asset allocation report',()=>{const mid=memberPick();const B=memberBalance(mid);const tot=B.A||1;const rows=Object.entries(B.assets).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,Math.round(v*100)/100,PC(v/tot*100,1)]);rows.push(['Total',Math.round(B.A*100)/100,'100.0%']);
+  return{head:['Asset class — '+memberName(mid),'Value (₹)','Share'],rows,notes:'Allocation by current recorded value. Personal-use jewellery/items are excluded, as in net worth.'}}];
+REPORTS2.perf=['Investment performance',()=>{const mid=memberPick();const so=ownerOfSecurity('share'),mo=ownerOfSecurity('mf');const rows=[];
+  for(const h of shareView()){const f=mid==='all'?1:fracFor({},'x',mid)&&0||(()=>{const o=so[h.key]||{m:primaryId(),pct:100,co:''};return(o.m===mid?o.pct/100:0)+(o.co===mid?(100-o.pct)/100:0)})();if(!f)continue;rows.push(['Share',h.name||h.key,h.qty*f,h.cost*f,(h.val!=null?h.val:h.cost)*f,h.val!=null?(h.val-h.cost)*f:'price not entered',h.xirr!=null?PC(h.xirr*100,1):'—',h.pd?fmtDate(h.pd)+(h.src?' ('+h.src+')':''):'—'])}
+  for(const h of mfView()){const f=mid==='all'?1:(()=>{const o=mo[h.key]||{m:primaryId(),pct:100,co:''};return(o.m===mid?o.pct/100:0)+(o.co===mid?(100-o.pct)/100:0)})();if(!f)continue;const pr=(settings().prices||{})[h.key]||{};rows.push(['Mutual fund',h.name||h.key,h.qty*f,h.cost*f,(h.val!=null?h.val:h.cost)*f,h.val!=null?(h.val-h.cost)*f:'NAV not entered',h.xirr!=null?PC(h.xirr*100,1):'—',h.pd?fmtDate(h.pd)+(pr.src?' ('+pr.src+')':' (manual)'):'—'])}
+  for(const x of list('fds').filter(x=>x.status==='active')){const f=fracFor(x,'fds',mid);if(!f)continue;rows.push(['FD',(x.bank||'')+' '+(x.fdNo||''),'',(+x.principal||0)*f,((+x.principal||0)+(fdCalc(x).accrued||0))*f,(fdCalc(x).accrued||0)*f,PC(+x.rate||0,2)+' (rate)','matures '+fmtDate(x.maturityDate)])}
+  return{head:['Type','Name','Qty / units','Cost','Current value','Unrealised gain','XIRR / rate','Price date (source)'],rows:rows.map(r=>r.map(c=>typeof c==='number'?Math.round(c*100)/100:c)),notes:'XIRR uses your recorded purchase dates. Price dates and sources are shown; a blank price means the holding is valued at cost. Realised gains are in the Capital gains report.'}}];
+REPORTS2.taxsummary=['Tax summary (estimate)',()=>{const fy=ST.fy,mid=memberPick()==='all'?primaryId():memberPick();const B=taxBoth(fy,mid);const ay=(()=>{const y=+fy.slice(0,4)+1;return y+'-'+String(y+1).slice(2)})();
+  const r=x=>[['Total income after deductions',x.totalInc],['Tax on normal income',x.taxNormal],['Tax on special-rate income (capital gains etc.)',x.specialTax],['Surcharge',x.sur],['Health & education cess',x.cess],['TOTAL TAX (estimate)',x.total],['TDS / TCS credited',x.tds],['Advance & self-assessment tax paid',x.advance],[x.balance>=0?'Balance payable':'Refund due',Math.abs(x.balance)]].map(a=>[a[0],Math.round(a[1]*100)/100]);
+  const rows=[['Financial year / Assessment year',fy+' / AY '+ay,''],['Taxpayer',memberName(mid),''],['Lower-tax regime (estimate)',B.best.regime==='new'?'New regime':'Old regime',''],['','NEW REGIME','OLD REGIME']];const N=r(B.new),O=r(B.old);N.forEach((a,i)=>rows.push([a[0],a[1],O[i][1]]));
+  return{head:['Item','New regime ₹','Old regime ₹'],rows,notes:'Estimate from records in this app under the rules in Tax rules; not a final liability or a validated return. See Tax Manager for the step-by-step breakdown, missing-information checks and unsupported provisions. Verify with the Income-tax portal or a professional before filing.'}}];
+/* member selector on the reports screen */
+const _rep2=VIEWS.reports2;
+VIEWS.reports2=async(a)=>{await _rep2(a);const row=$('#main .row.spread .row');if(!row)return;const ms=list('members');const sel=document.createElement('select');sel.style.width='auto';sel.setAttribute('data-chg','repmid');sel.setAttribute('data-help','Choose the family member this report is for, or all members together.');
+  sel.innerHTML='<option value="all">Member: all (consolidated)</option>'+ms.map(m=>`<option value="${m.id}"${ST.repMid===m.id?' selected':''}>${esc(m.name)}</option>`).join('');if(ST.repMid==='all')sel.value='all';row.insertBefore(sel,row.firstChild);
+  const mine=['balsheet','incexp','alloc','perf','taxsummary'];if(!mine.includes(REPK)&&ST.repMid!=='all')row.parentElement.insertAdjacentHTML('afterend','<div class="alert a-info small noprint">The member filter applies to the balance sheet, income &amp; expenditure, allocation, performance and tax summary reports. This report shows the full record.</div>')};
+CHG.repmid=b=>{ST.repMid=b.value;route()};
+
+/* ---------- 3. Dashboard: member view, savings, trends, net worth history ---------- */
+function lineSvg(labels,series,colors,names){const W=620,H=200,pl=52,pb=26,pt=10;const all=series.flat();const mn=Math.min(0,...all),mx=Math.max(1,...all);const sx=i=>pl+(labels.length<2?0:i*(W-pl-8)/(labels.length-1)),sy=v=>pt+(H-pt-pb)*(1-(v-mn)/((mx-mn)||1));
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Line chart"><line x1="${pl}" y1="${sy(0)}" x2="${W-4}" y2="${sy(0)}" stroke="#9aa9b2"/>`;
+  [mn,(mn+mx)/2,mx].forEach(v=>{s+=`<text x="4" y="${sy(v)+4}" font-size="10" fill="#5b6b75">${fmtK(Math.abs(v))}${v<0?'-':''}</text>`});
+  series.forEach((ser,j)=>{s+=`<polyline fill="none" stroke="${colors[j]}" stroke-width="2.4" points="${ser.map((v,i)=>sx(i)+','+sy(v)).join(' ')}"/>`+ser.map((v,i)=>`<circle cx="${sx(i)}" cy="${sy(v)}" r="2.6" fill="${colors[j]}"/>`).join('')});
+  const step=Math.max(1,Math.ceil(labels.length/8));labels.forEach((l,i)=>{if(i%step===0)s+=`<text x="${sx(i)}" y="${H-8}" font-size="10" text-anchor="middle" fill="#5b6b75">${esc(l)}</text>`});
+  return s+'</svg><div class="small">'+names.map((n,j)=>`<span style="display:inline-block;width:11px;height:11px;background:${colors[j]};border-radius:2px;margin:0 4px 0 10px"></span>${esc(n)}`).join('')+'</div>'}
+async function recordNW(){try{const s=settings();const nw=netWorth();const k=today().slice(0,7);const h=Object.assign({},s.nwHist||{});const cur=h[k];if(cur&&Math.abs(cur.net-nw.net)<1&&cur.d===today())return;h[k]={d:today(),net:Math.round(nw.net),assets:Math.round(nw.assets),liab:Math.round(nw.liab),inv:Math.round(nw.invest)};await saveSettings({nwHist:h})}catch(e){}}
+ST.dashMid=ST.dashMid||'all';
+const _home=VIEWS.home;
+VIEWS.home=async(a)=>{await recordNW();await _home(a);const m=$('#main');if(!m)return;const fy=ST.fy,mid=ST.dashMid;const mk=monthKeys(12);
+  const mi=mk.map(k=>INCSTORES.reduce((s,st)=>s+list(st[0]).filter(r=>(r.date||'').startsWith(k)).reduce((x,r)=>x+grossOf(r)*(mid==='all'?1:fracFor(r,st[0],mid)),0),0));
+  const me=mk.map(k=>list('expenses').filter(r=>(r.date||'').startsWith(k)).reduce((x,r)=>x+(+r.amount||0)*(mid==='all'?1:fracFor(r,'expenses',mid)),0));
+  const O=incomeByHead(fy,mid);const inc=O.pension+O.interestAll+O.dividends+O.bonds+O.rent+O.other;let exp=0;for(const r of list('expenses').filter(r=>r.fy===fy))exp+=(+r.amount||0)*(mid==='all'?1:fracFor(r,'expenses',mid));
+  const B=memberBalance(mid);const sr=inc>0?(inc-exp)/inc*100:null;const hist=Object.entries(settings().nwHist||{}).sort();
+  const nwChart=hist.length>=2?lineSvg(hist.map(x=>monLab(x[0])),[hist.map(x=>x[1].net)],['#0f5e7a'],['Net worth (month-end snapshot)']):`<div class="muted small">Net-worth history is recorded each month you open the app (${hist.length?'first snapshot '+fmtDate(hist[0][1].d):'none yet'}). The chart appears once there are two months. Nothing is estimated for earlier periods.</div>`;
+  const up=alerts().filter(x=>x.days>=0&&x.days<=90&&/FD|Bond|Insurance|Loan|EMI|SIP|Advance|ITR|Small|Gold|Document/i.test(x.type)).slice(0,8);
+  const ms=list('members');const clsV=Object.entries(B.assets);
+  m.insertAdjacentHTML('beforeend',`<h2 style="margin-top:1.2rem">Family member &amp; savings view</h2><div class="card"><div class="row" style="gap:.6rem;align-items:center"><label class="f" style="margin:0">Show for</label><select data-chg="dashmid" style="width:auto" data-help="Choose a family member, or all members together, for the figures in this section.">${'<option value="all">All members (consolidated)</option>'+ms.map(x=>`<option value="${x.id}"${mid===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select><span class="small muted">FY ${fy}</span><button class="btn sm" data-act="pietoggle" title="Switch the asset-allocation chart between ring and pie">Allocation chart: ${ST.pie?'Pie':'Ring'} ⇄</button></div>
+  <div class="grid g4" style="margin-top:.6rem">${kpi('Assets',RUP(B.A),'this view')}${kpi('Liabilities',RUP(B.L),'')}${kpi('Net worth',RUP(B.net),'joint assets split by ownership')}${kpi('Savings rate',sr==null?'n/a':PC(sr,1),'(income − expenditure) ÷ income, FY')}</div>
+  <div class="grid g4" style="margin-top:.6rem">${kpi('Income FY',RUP(inc),'gross as recorded')}${kpi('Expenditure FY',RUP(exp),'recorded + approved')}${kpi('Investment portfolio',RUP(clsV.filter(x=>/Shares|Mutual|Bonds|Fixed|Small/.test(x[0])).reduce((s,x)=>s+x[1],0)),'shares, funds, FDs, bonds, small savings')}${kpi('Bank balances',RUP(B.assets['Bank accounts']||0),'')}</div></div>
+  <div class="grid g2" style="margin-top:.8rem"><div class="card"><b>Income versus expenditure (12 months)</b>${bars(mk.map(monLab),[mi,me],['Income','Expenditure'])}</div>
+  <div class="card"><b>Monthly savings (income − expenditure)</b>${lineSvg(mk.map(monLab),[mi.map((v,i)=>v-me[i])],['#2e8b57'],['Savings; below zero line means a deficit'])}</div></div>
+  <div class="grid g2" style="margin-top:.8rem"><div class="card"><b>Net-worth movement</b>${nwChart}</div>
+  <div class="card"><b>Investment growth — cost versus value</b>${(()=>{const nw=netWorth();const cs=nw.classes.filter(c=>c.k!=='bank'&&(c.v||c.cost));return cs.length?bars(cs.map(c=>c.l.split(' ')[0]),[cs.map(c=>c.cost),cs.map(c=>c.v)],['Cost','Current value']):'<div class="muted small">Add investments to see this.</div>'})()}<div class="small muted">Values use prices you entered or fetched; unpriced holdings are at cost.</div></div></div>
+  <div class="grid g2" style="margin-top:.8rem"><div class="card"><b>Where the money goes — expenses by head (FY)</b>${(()=>{const by={};for(const r of list('expenses').filter(r=>r.fy===fy)){const k=expCat(r);by[k]=(by[k]||0)+(+r.amount||0)*(mid==='all'?1:fracFor(r,'expenses',mid))}const it=Object.entries(by).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([l,v])=>({l,v}));return it.length?donut(it):'<div class="muted small">No expenses recorded for this year yet.</div>'})()}</div>
+  <div class="card"><b>Income sources (FY)</b>${(()=>{const it=[['Pension',O.pension],['Interest',O.interestAll],['Dividends',O.dividends],['Bonds',O.bonds],['Rent',O.rent],['Other',O.other]].filter(x=>x[1]>0).map(([l,v])=>({l,v}));return it.length?donut(it):'<div class="muted small">No income recorded for this year yet.</div>'})()}</div></div>
+  <h2 style="margin-top:1rem">Upcoming financial obligations &amp; reminders (next 90 days)</h2>${tbl([['Due'],['What'],['Days',1]],up.map(a=>`<tr>${tc(fmtDate(a.date))}${tc(a.icon+' '+esc(a.title))}${tc(a.days,1)}</tr>`))}`)};
+CHG.dashmid=b=>{ST.dashMid=b.value;route()};
+
+/* ---------- 4. Alerts: de-duplicate, label in-app vs device, document expiry ---------- */
+const _alerts=alerts;
+alerts=function(){const seen=new Set(),out=[];for(const a of _alerts()){const k=a.type+'|'+a.title+'|'+a.date;if(seen.has(k))continue;seen.add(k);out.push(a)}
+  for(const f of list('files').filter(f=>f.kind==='vault'&&f.expiry)){const d=daysBetween(today(),f.expiry);if(d>=-30){const k='Document|'+f.id;if(!seen.has(k)){seen.add(k);out.push({date:f.expiry,title:'Document expires/renews: '+f.name+' ('+f.type+')',icon:'📄',link:'#/vault',type:'Document renewal',days:d})}}}
+  return out.sort((a,b)=>a.date<b.date?-1:1)};
+const _alv=VIEWS.alerts;
+VIEWS.alerts=async(a)=>{await _alv(a);const m=$('#main');if(!m)return;const dev='Notification'in window?Notification.permission:'unsupported';
+  m.insertAdjacentHTML('afterbegin',`<div class="alert ${dev==='granted'?'a-ok':'a-info'}"><b>How reminders work:</b> every item below is an <b>in-app reminder</b>, built from your data when you open the app. <b>Device notification:</b> ${dev==='granted'?'ON — when you open the app, reminders due within 3 days are also shown as a device notification (once a day). The app cannot notify you while it is fully closed; there is no server.':dev==='denied'?'blocked in your browser settings.':dev==='unsupported'?'not supported by this browser.':'not enabled. Use “Allow browser notifications”.'} Duplicate reminders are merged.</div>`)};
+async function fireDeviceNotes(){try{if(!('Notification'in window)||Notification.permission!=='granted')return;const k='ws360.notified.'+today();if(localStorage.getItem(k))return;const A=alerts().filter(x=>x.days>=0&&x.days<=3&&!/Review/.test(x.type)).slice(0,3);if(!A.length)return;
+  const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();for(const a of A){const o={body:a.title+' — due '+fmtDate(a.date),icon:'icon-192.png',tag:'ws360-'+a.type+a.date};if(reg&&reg.showNotification)await reg.showNotification('WealthSaathi 360 reminder',o);else new Notification('WealthSaathi 360 reminder',o)}localStorage.setItem(k,'1')}catch(e){}}
+setTimeout(fireDeviceNotes,4000);
+
+/* ---------- 5. Document vault: expiry date, search, category filter ---------- */
+const _vault=VIEWS.vault;ST.vq='';ST.vt='all';
+VIEWS.vault=async(a)=>{await _vault(a);const m=$('#main');if(!m)return;const tb=m.querySelector('table.tbl');if(!tb)return;const rows=list('files').filter(f=>f.kind==='vault');
+  const hr=tb.querySelector('thead tr');hr.insertAdjacentHTML('beforeend','<th>Expiry / renewal</th>');const trs=[...tb.querySelectorAll('tbody tr')];
+  trs.forEach((tr,i)=>{const f=rows[i];if(!f)return;const d=f.expiry?daysBetween(today(),f.expiry):null;tr.insertAdjacentHTML('beforeend',`<td>${f.expiry?esc(fmtDate(f.expiry))+(d<0?' <span class="badge" style="background:#b3261e;color:#fff">expired</span>':d<=60?' <span class="badge" style="background:#c47f00;color:#fff">'+d+' days</span>':''):'—'}</td>`);tr.dataset.s=(f.name+' '+f.type+' '+(f.tag||'')+' '+(f.notes||'')).toLowerCase();tr.dataset.t=f.type});
+  m.querySelector('.tblwrap').insertAdjacentHTML('beforebegin',`<div class="row noprint" style="gap:.5rem;margin:.4rem 0"><input id="vq" type="search" placeholder="Search name, type, linked item or notes" style="flex:1;min-width:180px" data-help="Type part of a document name, type, linked investment or note to filter the list."><select id="vt" style="width:auto" data-help="Choose a document category to show only that kind of document."><option value="all">All categories</option>${VTYPES.map(t=>`<option>${esc(t)}</option>`).join('')}</select></div>`);
+  const flt=()=>{const q=$('#vq').value.toLowerCase(),t=$('#vt').value;trs.forEach(tr=>{tr.style.display=(!q||(tr.dataset.s||'').includes(q))&&(t==='all'||tr.dataset.t===t)?'':'none'})};$('#vq').addEventListener('input',flt);$('#vt').addEventListener('change',flt)};
+const _vadd=ACT.vaultadd;
+ACT.vaultadd=()=>{_vadd();const g=$('#vd-n');if(g&&!$('#vd-x')){g.closest('.fld').insertAdjacentHTML('afterend','<div class="fld"><label class="f">Expiry / renewal date (optional — creates a reminder)</label><input type="date" id="vd-x" data-help="Enter the date this document expires or needs renewal, such as a policy renewal. Leave blank if it does not expire."></div>')}};
+const _vsave=ACT.vaultsave;
+ACT.vaultsave=async()=>{const x=$('#vd-x')&&$('#vd-x').value;const before=new Set(list('files').map(f=>f.id));await _vsave();if(x){const nf=list('files').find(f=>!before.has(f.id)&&f.kind==='vault');if(nf){nf.expiry=x;await put('files',nf)}}};
+
+/* ---------- 6. PWA: version, update prompt, storage warnings ---------- */
+async function storageStatus(){const o={persisted:null,usage:null,quota:null};try{if(navigator.storage){if(navigator.storage.persisted)o.persisted=await navigator.storage.persisted();if(navigator.storage.estimate){const e=await navigator.storage.estimate();o.usage=e.usage;o.quota=e.quota}}}catch(e){}return o}
+async function askPersist(){try{if(navigator.storage&&navigator.storage.persist)return await navigator.storage.persist()}catch(e){}return false}
+function showUpdateBar(reg){if(document.getElementById('updbar'))return;const b=document.createElement('div');b.id='updbar';b.innerHTML='A new version of WealthSaathi 360 is ready. Your data is not affected. <button class="btn sm primary" id="updgo">Update now</button> <button class="btn sm" id="updx">Later</button>';document.body.appendChild(b);
+  document.getElementById('updx').onclick=()=>b.remove();document.getElementById('updgo').onclick=()=>{try{reg.waiting&&reg.waiting.postMessage('SKIP_WAITING')}catch(e){}setTimeout(()=>location.reload(),400)}}
+(function(){if(!('serviceWorker'in navigator))return;navigator.serviceWorker.getRegistration().then(reg=>{if(!reg)return;if(reg.waiting&&navigator.serviceWorker.controller)showUpdateBar(reg);reg.addEventListener('updatefound',()=>{const n=reg.installing;if(n)n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)showUpdateBar(reg)})});
+  setInterval(()=>reg.update().catch(()=>{}),6*3600*1000)}).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true});})();
+const _setv=VIEWS.settings;
+VIEWS.settings=async(a)=>{await _setv(a);const m=$('#main');if(!m)return;const S=await storageStatus();const mb=x=>x==null?'unknown':(x/1048576).toFixed(1)+' MB';
+  m.insertAdjacentHTML('beforeend',`<h2 style="margin-top:1rem">Storage &amp; app version</h2><div class="card"><p class="small"><b>Version:</b> WealthSaathi 360 v${APPVER} &nbsp; <b>Opened as:</b> ${(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone?'installed app':'browser page'} &nbsp; <b>Offline support:</b> ${navigator.serviceWorker&&navigator.serviceWorker.controller?'active':'not active (open from an https address once, or install)'}</p>
+  <p class="small"><b>Browser storage:</b> ${mb(S.usage)} used of about ${mb(S.quota)}. <b>Protected from automatic clearing:</b> ${S.persisted==null?'unknown':S.persisted?'yes':'<span style="color:#b3261e">no</span>'}</p>
+  ${S.persisted===false?'<div class="alert a-warn small">Your browser may delete this app\'s data if the device runs low on space. Press the button, and keep a backup file.<br><button class="btn sm" data-act="persist">Ask browser to protect my data</button></div>':''}
+  <p class="small muted">Everything is stored only in this browser/app on this device. Uninstalling the app, clearing site data or changing phones removes it unless you saved a backup.</p></div>
+  <h2 style="margin-top:1rem">What encryption protects — and what it does not</h2><div class="card small"><p><b>Protects:</b> when encryption is ON, your records are stored in the browser database as AES-256-GCM ciphertext. Someone who copies the browser's files, or looks at them with developer tools, cannot read amounts, names or documents without your password. Backups can be encrypted with their own passphrase.</p>
+  <p><b>Does not protect:</b> an unlocked app (anyone using your open phone/computer can see everything, so use auto-lock); malware or a hacked device; screenshots and exported reports/CSV/PDF files you save (those are plain files); a weak or shared password; a lost password with no Recovery Key — nobody can recover the data, there is no server.</p>
+  <p><b>Never leaves your device:</b> no analytics, no tracking, no accounts. The only optional internet use is the mutual-fund NAV button, which fetches a public list and sends none of your data.</p></div>`)};
+ACT.persist=async()=>{const ok=await askPersist();toast(ok?'Your data is now protected from automatic clearing':'The browser did not grant this. Keep regular backups.',!ok);route()};
+setTimeout(async()=>{try{const S=await storageStatus();if(S.persisted===false&&!sessionStorage.getItem('ws360.persistasked')){sessionStorage.setItem('ws360.persistasked','1');if(await askPersist())return;if(S.quota&&S.usage/S.quota>0.8)toast('Browser storage is almost full. Take a backup now.',true)}}catch(e){}},6000);
+
+/* ---------- 7. Tax Manager: assessment year, completeness checks, unsupported provisions ---------- */
+function taxCompleteness(fy,mid){const items=[];const inFY=r=>r.fy===fy;
+  for(const [k,l] of [['pension','Pension'],['interest','Interest'],['dividends','Dividend'],['bonds','Bond income'],['rent','Rent']]){const n=list(k).filter(inFY).filter(r=>!grossKnown(r)).length;if(n)items.push(l+': '+n+' entr'+(n===1?'y has':'ies have')+' no gross amount recorded (only the net credit) — gross income and TDS may be understated. Use Tax reconciliation (26AS/AIS) to fill them.')}
+  if(!list('taxinfo').filter(inFY).length)items.push('No 26AS / AIS / TIS information imported for this year, so TDS and reported income are unchecked. Upload them under “Upload statements & documents”.');
+  const unk=list('sharetx').concat(list('mftx')).filter(t=>(+t.amount||0)>0&&!t.date).length;if(unk)items.push(unk+' investment transaction(s) have no date; capital gains cannot be computed for them.');
+  const warn=(capGains(fy).warn||[]);warn.slice(0,4).forEach(w=>items.push('Capital gains: '+w));
+  if(!(settings().profile||{}).dob&&!(get('members',mid)||{}).dob)items.push('Date of birth is not recorded, so senior-citizen limits cannot be applied. Add it in My Profile.');
+  if(!list('taxpay').filter(inFY).length&&!list('tds').filter(inFY).length)items.push('No tax payments or TDS entries recorded for this year.');
+  return items}
+const TAX_UNSUPPORTED=['Salary income and Form 16 details (allowances, perquisites, ESOP) — enter salary under Other income; detailed salary computation is not modelled.','Business or professional income, presumptive taxation (44AD/44ADA) and audit rules.','Foreign income and assets, DTAA relief, residential-status determination beyond the choice you make.','Alternative minimum tax, Section 89 relief for arrears, clubbing of minor\'s income, HUF taxation.','Interest under sections 234A/234B/234C, late-filing fee, and rebate/relief notified after the rules stored in Tax rules.','Deductions beyond those listed in the Tax Manager inputs. Any deduction you type is accepted as entered; eligibility is not verified.'];
+const _tax=VIEWS.taxmgr;
+VIEWS.taxmgr=async(a)=>{await _tax(a);const m=$('#main');if(!m)return;const fy=ST.fy;const mid=ST.taxMid||primaryId();const ay=(+fy.slice(0,4)+1)+'-'+String(+fy.slice(0,4)+2).slice(2);const items=taxCompleteness(fy,mid);const R=getRules(fy);
+  m.insertAdjacentHTML('afterbegin',`<div class="alert a-info"><b>Financial year ${fy} → Assessment year ${ay}.</b> Rules applied: ${esc(R.source||'rules stored in “Tax rules” for this year')}${R.verified?'':' — <b>not marked as verified</b>'}. These are <b>estimates, not your final tax liability</b>. Check them against the Income-tax Department's current notified provisions before relying on them.</div>`);
+  m.insertAdjacentHTML('beforeend',`<h2 style="margin-top:1rem">What is missing or incomplete for FY ${fy}</h2><div class="card">${items.length?'<ul class="small">'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<div class="small">No gaps detected from the records in this app. This does not mean the computation is complete.</div>'}</div>
+  <h2 style="margin-top:1rem">Provisions not implemented or not verified</h2><div class="card"><p class="small">The calculation does not cover the following. If any applies to you, the estimate above can be wrong — consult a tax professional:</p><ul class="small">${TAX_UNSUPPORTED.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`)};
+
+/* ---------- 8. Assistant extras: unusual transactions, trends, missing info ---------- */
+const _ask=askAnswer;
+askAnswer=function(q){const t=q.toLowerCase();const A=(text,links)=>({text,links:links||[]});
+  if(/unusual|suspicious|large (transaction|debit|payment)|outlier|abnormal|spike/.test(t)){const tx=list('txns').filter(x=>x.status!=='rejected'&&x.debit>0);if(tx.length<8)return A('There are too few bank transactions recorded to judge what is unusual. Import more statements first.',[['Import','#/import']]);
+    const s=tx.map(x=>x.debit).sort((a,b)=>a-b);const med=s[Math.floor(s.length/2)],q3=s[Math.floor(s.length*0.9)];const top=tx.filter(x=>x.debit>=Math.max(q3,med*5)).sort((a,b)=>b.debit-a.debit).slice(0,5);
+    return A('Fact: your typical debit is about '+inr(med)+'. These debits are much larger than usual (above your top 10%): '+(top.length?top.map(x=>fmtDate(x.date)+' '+inr(x.debit)+' — '+String(x.desc).slice(0,40)).join('; '):'none stand out')+'. Large does not mean wrong — check each against your records.',[['Bank ledger','#/ledger']])}
+  if(/trend|how (is|are) my (spending|expenses|savings)|spending pattern|compare (month|last)/.test(t)){const mk=monthKeys(6);const e=mk.map(k=>list('expenses').filter(r=>(r.date||'').startsWith(k)).reduce((s,r)=>s+(+r.amount||0),0));const nz=e.filter(x=>x>0);if(nz.length<3)return A('Fewer than three months of expenses are recorded, so a trend would not be reliable. Approve more bank statement debits as expenses.',[['Expense manager','#/expmgr']]);
+    const first=nz.slice(0,Math.ceil(nz.length/2)).reduce((a,b)=>a+b,0)/Math.ceil(nz.length/2),last=nz.slice(-Math.ceil(nz.length/2)).reduce((a,b)=>a+b,0)/Math.ceil(nz.length/2);const ch=(last-first)/first*100;
+    return A('Fact: monthly expenses over the last 6 months were '+e.map((v,i)=>monLab(mk[i])+' '+inr(v)).join(', ')+'. The recent months average '+inr(last)+' against '+inr(first)+' earlier ('+(ch>=0?'+':'')+ch.toFixed(0)+'%). Suggestion (not advice): '+(ch>10?'spending is rising — look at the biggest heads in the Expense manager.':ch<-10?'spending is falling — check that all expenses are being recorded.':'spending looks steady.'),[['Expense manager','#/expmgr']])}
+  if(/missing|incomplete|what.*(need|should).*(enter|add)|gaps?/.test(t)){const g=taxCompleteness(ST.fy,primaryId());const o=[];if(!list('accounts').length)o.push('no bank account added');if(!list('members').some(m=>m.dob)&&!(settings().profile||{}).dob)o.push('date of birth not entered');if(list('fds').some(f=>f.needsDetails))o.push('some FDs need details');
+    return A((g.length?'Missing or incomplete for tax FY '+ST.fy+': '+g.slice(0,4).join(' | '):'No tax-data gaps found from your records.')+(o.length?' Also: '+o.join('; ')+'.':''),[['Tax Manager','#/taxmgr']])}
+  return _ask(q)};
+
+ACT.pietoggle=()=>{ST.pie=!ST.pie;route()};
 
 /* ===== boot ===== */
 (async function boot(){
