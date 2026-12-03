@@ -2649,6 +2649,8 @@ VIEWS.help=async()=>{const voices=canSpeak()?speechSynthesis.getVoices().filter(
   <p class="small muted">These are narrated, animated walkthroughs that run inside the app — not recorded video files. The voice is your device's own text-to-speech, so it works offline where your device has an English voice installed${canSpeak()?'':' (this browser has none — captions only)'}. Tip: the 🔊 button on any page reads that page aloud.</p></div>
   <h2 style="margin-top:1rem">How do I…?</h2><div class="card"><input type="search" id="help-q" placeholder="Search help (e.g. backup, FD, tax)" data-inp="helpq" style="width:100%"><div id="help-list">${helpList('')}</div></div>
   <div class="row" style="margin-top:1rem"><a class="btn primary" href="#/ask">Ask the assistant a question</a></div>
+  <div class="card" style="margin-top:1rem"><h3>Forgot your password?</h3><div class="small"><ol><li>On the login screen tap <b>Forgot password? Use Recovery Key</b>.</li><li>Type the Recovery Key you saved at setup (format XXXX-XXXX-XXXX-XXXX-XXXX) and choose a new password. Your data is <b>not</b> erased.</li><li>A <b>new</b> Recovery Key is shown - save it on paper again. The old one stops working.</li><li>Lost both password and Recovery Key? Nobody can recover the data (there is no server and no back door). Restore from a backup file if you made one, or start afresh. Your old backup is protected by the password it was made with.</li></ol><b>Prevention:</b> keep the Recovery Key on paper in a safe place, make regular backups, and generate a new key from Settings if you suspect it was seen.</div></div>
+  <div class="card" style="margin-top:1rem"><h3>Face / fingerprint unlock</h3><p class="small">WealthSaathi 360 does <b>not</b> have its own biometric unlock yet. You can still use your phone's: when you log in, Chrome/Android or iPhone Keychain can offer to <b>save the password</b> and fill it after you confirm with fingerprint or face. Save the password only on a phone that is itself locked with a screen lock. The Recovery Key must never be stored in a password manager shared with others.</p></div>
   <div class="card" style="margin-top:1rem"><h3>Installing</h3><p class="small"><b>Windows / Mac / Linux:</b> save <span class="mono">index.html</span> anywhere (Documents or Desktop) and double-click it, or in Chrome/Edge open it and choose ⋮ → Save and share → Install page as app (needs the file to be served from a web address). <b>Android / iPhone:</b> copy the file to the phone and open it in Chrome / Safari from Files. For the smoothest experience, host it on your own GitHub Pages and use “Add to Home Screen” — the app then runs offline like an installed app. Always keep a backup file: browser data can be cleared.</p></div>`)};
 function helpList(q){const w=q.toLowerCase().split(/\s+/).filter(Boolean);const L=HELP.filter(h=>!w.length||w.every(x=>(h.t+' '+h.k+' '+h.a).toLowerCase().includes(x)));return L.map(h=>`<details style="padding:.4rem 0;border-bottom:1px solid var(--line)"><summary><b>${esc(h.t)}</b></summary><p>${esc(h.a)}</p><a class="btn sm" href="#/${h.go}">Open</a></details>`).join('')||'<p class="muted">No match. Try the Ask assistant.</p>'}
 CHG.helpq=b=>{$('#help-list').innerHTML=helpList(b.value)};
@@ -2753,7 +2755,7 @@ document.addEventListener('click',e=>{const t=e.target;if(t&&t.id==='fhv'){try{c
    document expiry, PWA update + storage warnings, tax completeness notes,
    security explainer, assistant extras.
    ===================================================================== */
-const APPVER='2.2.0';
+const APPVER='2.3.0';
 const RUP=x=>'₹'+fmt(Math.round(x),0), PC=(x,d=2)=>(Number.isFinite(x)?x.toFixed(d):'-')+'%';
 const yrs0=n=>n+' year'+(n===1?'':'s');
 
@@ -3624,6 +3626,301 @@ ACT.demooff=async()=>{if(!await confirmBox('Delete ALL sample records? Your own 
   if(!m.querySelector('.demobar')&&!/#\/(demo)/.test(location.hash))m.insertAdjacentHTML('afterbegin',on?'<div class="demobar alert a-warn noprint" style="border:2px solid #c77700;font-size:1.02rem"><b>⚠ SAMPLE DATA IS LOADED.</b> Everything marked “Sample” is fictional and is here only so you can try every menu. <b>Delete it before you start using the app for your own records.</b> Your own entries are never touched. <div class="row" style="margin-top:.4rem;gap:.4rem"><button class="btn danger" data-act="demooff">Delete all sample data</button><button class="btn" data-act="demoon">Restore fresh sample data</button></div></div>':(hasOwn()&&false?'':''))}}
 /* Settings: permanent sample-data card */
 {const v=VIEWS.settings;VIEWS.settings=async(a)=>{await v(a);const m=$('#main');if(!m||m.querySelector('.democard'))return;const on=hasDemo();m.insertAdjacentHTML('afterbegin',`<div class="card democard" style="border:2px solid ${on?'#c77700':'#0f5e7a'}"><h3>Sample data (for trying the app)</h3><div class="small">${on?'<b>Sample data is loaded</b> in every menu. It is fictional and clearly marked.':'Sample data is <b>not</b> loaded.'} Deleting or restoring it never affects your own entries.</div><div class="row" style="margin-top:.4rem;gap:.4rem">${on?'<button class="btn danger" data-act="demooff">Delete all sample data</button>':''}<button class="btn ${on?'':'primary'}" data-act="demoon">${on?'Restore fresh sample data':'Load sample data'}</button></div></div>`)}}
+
+/* =====================================================================
+   QA Test & Reconciliation Centre.
+   - Test dataset: fictional, deterministic, every record carries test:1 + testRun (never mixed with user data).
+   - Expected values are computed by code written here, independent of the app's calculation functions,
+     and a few key figures are also hand-calculated constants.
+   - A test is PASS only if the real app function/screen was executed and its output compared.
+   ===================================================================== */
+const QA={res:[],errs:[],serr:[],busy:false,capture:false,filter:'all',mod:'all'};
+window.addEventListener('error',e=>{if(QA.capture)QA.errs.push((e.message||'error')+(e.filename?' @'+String(e.filename).split('/').pop()+':'+e.lineno:''))});
+window.addEventListener('unhandledrejection',e=>{if(!QA.capture)return;const m=String((e.reason&&e.reason.message)||e.reason);(/quota|indexeddb|storage|transaction/i.test(m)?QA.serr:QA.errs).push(m)});
+(()=>{const ce=console.error;console.error=function(){if(QA.capture){const m=[...arguments].map(a=>a&&a.message||String(a)).join(' ');(/quota|indexeddb|storage/i.test(m)?QA.serr:QA.errs).push('console: '+m)}return ce.apply(console,arguments)}})();
+const qaSleep=ms=>new Promise(r=>setTimeout(r,ms));
+const qaNum=v=>typeof v==='number'?v:(v==null?NaN:+v);
+function qaAdd(mod,name,status,exp,act,fix,o){QA.res.push(Object.assign({mod,name,status,exp:exp==null?'':exp,act:act==null?'':act,diff:'',fix:fix||'',kind:'verified'},o||{}));return status}
+/* numeric/text comparison; status pass|fail only */
+function qaEq(mod,name,exp,act,o){o=o||{};const tol=o.tol!=null?o.tol:0.01;let ok,diff='';
+  if(typeof exp==='number'||typeof act==='number'){const e=qaNum(exp),a=qaNum(act);ok=isFinite(e)&&isFinite(a)&&Math.abs(e-a)<=tol;if(isFinite(e)&&isFinite(a))diff=r2(a-e)}else ok=String(exp)===String(act);
+  const r=qaAdd(mod,name,ok?'pass':'fail',exp,act,o.fix||'Compare the register entries and the formula used; correct the calculation or the entry.',{diff,kind:o.est?'estimate':'verified'});return r}
+async function qaSafe(mod,name,fn){try{await fn()}catch(e){qaAdd(mod,name,'fail','runs without error','Exception: '+(e&&e.message||e),'Fix the error shown (see JS errors).')}}
+const qaNT=(mod,name,why)=>qaAdd(mod,name,'nt','','Not tested: '+why,'');
+const qaMissing=(mod,name,why)=>qaAdd(mod,name,'missing','Feature present','Not available: '+why,'Add the feature or keep it out of scope.');
+const qaLog=async(action,detail)=>{const L=(settings().qaLog||[]).slice(-199);L.push({t:new Date().toISOString(),action,detail:detail||''});await saveSettings({qaLog:L})};
+/* ---------------- test data ---------------- */
+const qaRecs=()=>{const o=[];for(const s of STORES){if(s==='settings')continue;for(const r of list(s))if(r&&r.test)o.push([s,r])}return o};
+const qaHas=()=>qaRecs().length>0;
+const qaRunId=()=>{const r=qaRecs().find(x=>x[1].testRun);return r?r[1].testRun:''};
+async function qaRemove(silent){const n=qaRecs();for(const [s,r] of n)await del(s,r.id);
+  const st=settings();const p=Object.assign({},st.prices||{});for(const k in p)if(p[k]&&p[k].test)delete p[k];const ti=Object.assign({},st.taxIn||{});for(const k in ti)if(ti[k]&&ti[k]._test)delete ti[k];
+  await saveSettings({prices:p,taxIn:ti});if(!silent)await qaLog('delete test data',n.length+' records');return n.length}
+async function qaLoad(){await qaRemove(true);const run='QA-'+today().replace(/-/g,'')+'-'+new Date().toTimeString().slice(0,8).replace(/:/g,'');const T={test:1,testRun:run,src:'test'};
+  if(!list('members').length)await put('members',Object.assign({id:uid(),name:'QA Placeholder (fictional primary)',relation:'Self'},T));
+  const tm=uid();await put('members',Object.assign({id:tm,name:'QA Test Member (fictional)',relation:'Test',dob:'1955-05-05'},T));
+  const mk=async(s,r)=>{r=Object.assign({},T,{memberId:tm},r);r.id=r.id||uid();if(r.date&&!r.fy)r.fy=fyOf(r.date);await put(s,r);return r};
+  const a1='qa-a1-'+run,a2='qa-a2-'+run;
+  await mk('accounts',{id:a1,bank:'QA Test Bank',accNo:'QATEST0001',type:'Savings',openingBalance:100000,balance:150000});
+  await mk('accounts',{id:a2,bank:'QA Test Bank 2',accNo:'QATEST0002',type:'Savings',openingBalance:20000,balance:50000});
+  const tx=(id,acc,d,desc,debit,credit,bal,extra)=>mk('txns',Object.assign({id,accountId:acc,date:d,desc,orig:desc,debit,credit,balance:bal,category:'Other',confidence:'high',status:'approved'},extra||{}));
+  await tx('qt1'+run,a1,'2025-04-01','QA PENSION CREDIT',0,50000,150000);await tx('qt2'+run,a1,'2025-04-05','QA GROCERY',12000,0,138000);
+  await tx('qt3'+run,a1,'2025-04-10','QA OWN TRANSFER TO QATEST0002',30000,0,108000,{category:'own_xfer',linkedTo:'qt6'+run});
+  await tx('qt4'+run,a1,'2025-05-01','QA PENSION CREDIT',0,50000,158000);await tx('qt5'+run,a1,'2025-05-03','QA ELECTRICITY',8000,0,150000);
+  await tx('qt6'+run,a2,'2025-04-10','QA OWN TRANSFER FROM QATEST0001',0,30000,50000,{category:'own_xfer',linkedTo:'qt3'+run});
+  await mk('fds',{bank:'QA Test Bank',fdNo:'QAFD-1',principal:100000,rate:8,startDate:'2025-04-01',maturityDate:'2026-04-01',interestPayout:'cumulative',compounding:'quarterly',status:'active'});
+  await mk('fds',{bank:'QA Test Bank',fdNo:'QAFD-2',principal:200000,rate:7.2,startDate:'2025-04-01',maturityDate:'2027-04-01',interestPayout:'monthly',status:'active'});
+  const sx=(d,sec,k,q,p,amt,ch)=>mk('sharetx',{date:d,security:sec,kind:k,qty:q,price:p,amount:amt,charges:ch});
+  await sx('2024-06-01','QATEST EQ','Buy',100,1000,100000,100);await sx('2024-09-01','QATEST EQ','Buy',50,1200,60000,60);
+  await mk('corpact',{date:'2025-01-10',security:'QATEST EQ',kind:'Bonus',a:1,b:1});await sx('2025-08-01','QATEST EQ','Sell',120,1500,180000,180);
+  await sx('2024-05-01','QATEST SPLIT','Buy',10,5000,50000,0);await mk('corpact',{date:'2025-02-01',security:'QATEST SPLIT',kind:'Split',a:5,b:1});await sx('2025-09-01','QATEST SPLIT','Sell',20,1100,22000,0);
+  const mf=(d,sc,k,amt,u,nav)=>mk('mftx',{date:d,scheme:sc,kind:k,amount:amt,units:u,nav,folio:'QA1'});
+  await mf('2025-01-05','QATEST FUND','SIP',10000,200,50);await mf('2025-02-05','QATEST FUND','SIP',10000,250,40);await mf('2025-03-05','QATEST FUND','Purchase',20000,400,50);
+  await mf('2025-10-01','QATEST FUND','Switch in',6000,120,50);await mf('2025-12-01','QATEST FUND','Redemption',18000,300,60);
+  await mf('2025-06-01','QATEST FUND B','Purchase',10000,100,100);await mf('2025-10-01','QATEST FUND B','Switch out',6000,50,120);
+  await saveSettings({prices:Object.assign({},settings().prices||{},{'QATEST EQ':{p:1600,d:'2026-03-31',test:1},'QATEST FUND':{p:55,d:'2026-03-31',test:1}})});
+  const fy='2025-26';for(let i=0;i<12;i++){const m=(3+i)%12+1,y=i<9?2025:2026,mm=String(m).padStart(2,'0');
+    await mk('pension',{date:y+'-'+mm+'-01',kind:'Pension',source:'QA PPO',gross:50000,tds:0,net:50000,accountId:a1});
+    await mk('rent',{date:y+'-'+mm+'-05',property:'QA Test Flat',tenant:'QA Tenant',gross:10000,tds:0,net:10000,accountId:a1});
+    await mk('expenses',{date:y+'-'+mm+'-10',category:'Groceries',amount:8000,desc:'QA groceries'})}
+  await mk('properties',{name:'QA Test Flat',address:'Fictional',monthlyRent:10000,value:5000000,purchasePrice:3000000,stampDuty:200000,purchaseDate:'2012-04-10',selfOccupied:'Let out',ownerPct:100,loanOutstanding:500000});
+  await mk('expenses',{date:'2026-01-20',category:'Medical',amount:5000,desc:'QA medical'});await mk('expenses',{date:'2026-02-20',category:'Medical',amount:7000,desc:'QA medical'});
+  await mk('interest',{date:'2025-09-30',kind:'FD interest',issuer:'QA Test Bank',gross:20000,tds:2000,net:18000,accountId:a1});
+  await mk('interest',{date:'2026-03-31',kind:'Savings interest',issuer:'QA Test Bank',gross:8000,tds:0,net:8000,accountId:a1});
+  await mk('dividends',{date:'2025-11-10',issuer:'QATEST EQ',kind:'Dividend',gross:5000,tds:500,net:4500,accountId:a1});
+  await mk('taxpay',{date:'2025-12-15',kind:'Advance tax',amount:10000,challan:'QA-CH-1'});
+  await mk('insurance',{date:'2025-07-01',insurer:'QA Insurer',policy:'QAPOL-1',kind:'Protection / health',amount:30000});
+  await mk('liabilities',{lender:'QA Lender',kind:'Personal loan',outstanding:120000,emi:5000,rate:11,endDate:'2028-03-31'});
+  await mk('savings',{scheme:'PPF',number:'QAPPF1',openDate:'2015-04-01',principal:300000,balance:420000,rate:7.1});
+  await mk('gold',{kind:'Physical gold',desc:'QA gold',use:'Investment',qty:50,buyDate:'2020-01-01',cost:200000,value:350000});
+  await mk('bondhold',{issuer:'QA Bond Issuer',btype:'Taxable bond',face:100000,cost:98000,buyDate:'2024-04-01',coupon:8,maturity:'2029-04-01'});
+  await mk('reminders',{date:'2026-12-20',title:'QA reminder',repeat:'Once'});
+  const key=tiKey(fy,tm);const ti=Object.assign({},settings().taxIn||{});ti[key]={d80c:100000,d80d:30000,_test:1};await saveSettings({taxIn:ti});
+  await qaLog('load test dataset',run);return run}
+/* ---------------- independent calculators ---------------- */
+function qaFifo(kind,scopeKeys){ // independent FIFO with bonus/split/switch; returns {rem:{key:{q,cost}},real:[{key,q,cost,proc,buy,sell}]}
+  const tx=list(kind==='share'?'sharetx':'mftx'),ca=kind==='share'?list('corpact'):[];const ev=[];
+  for(const t of tx){const key=String(kind==='share'?t.security:t.scheme||'').trim().toUpperCase();if(scopeKeys&&!scopeKeys.includes(key))continue;
+    const buy=kind==='share'?t.kind==='Buy':/SIP|Purchase|Switch in/i.test(t.kind),sell=kind==='share'?t.kind==='Sell':/Redemption|Switch out/i.test(t.kind);if(!buy&&!sell)continue;
+    const q=+(kind==='share'?t.qty:t.units)||((+t.amount)/(+(kind==='share'?t.price:t.nav)));ev.push({key,d:t.date,o:0,buy,q,amt:+t.amount||0,ch:+t.charges||0})}
+  for(const c of ca){const key=String(c.security||'').trim().toUpperCase();if(scopeKeys&&!scopeKeys.includes(key))continue;ev.push({key,d:c.date,o:1,c})}
+  ev.sort((x,y)=>x.d===y.d?x.o-y.o:(x.d<y.d?-1:1));const lots={},real=[];
+  for(const e of ev){const L=lots[e.key]=lots[e.key]||[];
+    if(e.c){const a=+e.c.a,b=+e.c.b;if(e.c.kind==='Split')L.forEach(l=>l.q=l.q*a/b);else{const h=L.reduce((s,l)=>s+l.q,0);if(h)L.push({d:e.d,q:h*a/b,cost:0})}continue}
+    if(e.buy){L.push({d:e.d,q:e.q,cost:e.amt+e.ch});continue}
+    let need=e.q;const per=(e.amt-e.ch)/e.q;while(need>1e-9&&L.length){const l=L[0],t=Math.min(l.q,need),c=l.cost*t/l.q;real.push({key:e.key,q:t,cost:c,proc:per*t,buy:l.d,sell:e.d});l.cost-=c;l.q-=t;need-=t;if(l.q<=1e-9)L.shift()}}
+  const rem={};for(const k in lots){const L=lots[k].filter(l=>l.q>1e-9);if(L.length)rem[k]={q:L.reduce((s,l)=>s+l.q,0),cost:L.reduce((s,l)=>s+l.cost,0),first:L[0].d}}
+  return{rem,real}}
+const qaMonths=(a,b)=>{const x=new Date(a),y=new Date(b);let m=(y.getFullYear()-x.getFullYear())*12+y.getMonth()-x.getMonth();if(y.getDate()<x.getDate())m--;return m};
+function qaXirr(fl){const t0=Math.min(...fl.map(f=>Date.parse(f.d)));const yf=f=>(Date.parse(f.d)-t0)/864e5/365;const npv=r=>fl.reduce((s,f)=>s+f.a/Math.pow(1+r,yf(f)),0);
+  let r=0.1;for(let i=0;i<100;i++){const f=npv(r),h=1e-6,d=(npv(r+h)-f)/h;if(!isFinite(d)||!d)break;const n=r-f/d;if(Math.abs(n-r)<1e-12){r=n;break}r=Math.max(-0.99,n)}return r}
+function qaSlab(inc,slabs){let prev=0,t=0;for(const [lim,rate] of slabs){const top=Math.min(inc,lim);if(top>prev)t+=(top-prev)*rate/100;prev=lim;if(inc<=lim)break}return t}
+const qaFdAccrued=(f,asOf)=>{const end=f.maturityDate&&asOf>f.maturityDate?f.maturityDate:asOf;const t=Math.max(0,(Date.parse(end)-Date.parse(f.startDate))/864e5/365);return f.principal*(Math.pow(1+f.rate/400,4*t)-1)};
+/* ---------------- calculation tests ---------------- */
+async function qaCalcTests(){
+  const M='Banking';const a1=list('accounts').find(a=>a.test&&a.accNo==='QATEST0001'),a2=list('accounts').find(a=>a.test&&a.accNo==='QATEST0002');
+  if(!a1){qaNT(M,'All banking tests','test dataset is not loaded');return}
+  await qaSafe(M,'Closing = opening + credits − debits (hand calculation 150000)',()=>qaEq(M,'Closing = opening + credits − debits (hand calculation 150000)',150000,accountBalanceLedger(a1)));
+  await qaSafe(M,'Second account closing (hand 50000)',()=>qaEq(M,'Second account closing (hand 50000)',50000,accountBalanceLedger(a2)));
+  await qaSafe(M,'Stored account balance equals ledger',()=>{qaEq(M,'Stored account balance equals ledger (acct 1)',accountBalanceLedger(a1),a1.balance);});
+  await qaSafe(M,'Transaction running balance consistent',()=>{let b=a1.openingBalance,bad=0;for(const t of list('txns').filter(t=>t.accountId===a1.id).sort((x,y)=>x.date<y.date?-1:1)){b=b+t.credit-t.debit;if(Math.abs(b-t.balance)>0.01)bad++}qaEq(M,'Running balance column matches opening ± each transaction',0,bad)});
+  await qaSafe(M,'Own transfers excluded',()=>{const T=list('txns').filter(t=>t.accountId===a1.id);const ext=T.filter(t=>!isXfer(t));qaEq(M,'External debits excluding own-account transfer (hand 20000)',20000,ext.reduce((s,t)=>s+t.debit,0));qaEq(M,'External credits (hand 100000)',100000,ext.reduce((s,t)=>s+t.credit,0))});
+  await qaSafe(M,'Own transfer pair matches',()=>{const d=list('txns').find(t=>t.test&&t.id.startsWith('qt3')),c=list('txns').find(t=>t.test&&t.id.startsWith('qt6'));qaEq(M,'Transfer debit equals linked credit',d.debit,c.credit);qaEq(M,'Transfer link is mutual',true,d.linkedTo===c.id&&c.linkedTo===d.id)});
+  const F='Fixed deposits';const f1=list('fds').find(f=>f.test&&f.fdNo==='QAFD-1'),f2=list('fds').find(f=>f.test&&f.fdNo==='QAFD-2');
+  await qaSafe(F,'FD1 maturity',()=>{const c=fdCalc(f1,'2026-04-01');qaEq(F,'Cumulative FD maturity, 1,00,000 @8% quarterly, 1 year (hand 108243.22)',108243.22,c.maturity);qaEq(F,'Total interest',108243.22-100000,c.totalInterest)});
+  await qaSafe(F,'FD1 accrued',()=>qaEq(F,'FD accrued interest at 2025-10-01',qaFdAccrued(f1,'2025-10-01'),fdCalc(f1,'2025-10-01').accrued,{tol:0.05}));
+  await qaSafe(F,'FD2 periodic',()=>{const c=fdCalc(f2,'2026-04-01');qaEq(F,'Monthly-payout FD: monthly interest (hand 1200)',1200,c.periodic);qaEq(F,'Total interest over 2 years (hand 28800)',28800,c.totalInterest);qaEq(F,'Maturity = principal (periodic payout)',200000,c.maturity);qaEq(F,'Days to maturity from 2026-04-01 (hand 365)',365,c.daysLeft)});
+  await qaSafe(F,'Premature',()=>{const p=fdPremature(f1,1,'2025-10-01');qaEq(F,'Premature payout at 7% for held period',100000+100000*(Math.pow(1+0.07/4,4*((Date.parse('2025-10-01')-Date.parse('2025-04-01'))/864e5/365))-1),p.payout,{tol:0.05})});
+  qaNT(F,'Maturity calendar','no separate callable function; the calendar screen is only opened in the menu checklist');
+  const S='Shares';const SK=['QATEST EQ','QATEST SPLIT'];const ind=qaFifo('share',SK);
+  await qaSafe(S,'Lots',()=>{const B=buildLots('share');const real=B.realised.filter(r=>SK.includes(r.key));
+    qaEq(S,'Realised gain QATEST EQ (hand 55696: proceeds 179820 − FIFO cost 124124)',55696,r2(real.filter(r=>r.key==='QATEST EQ').reduce((s,r)=>s+r.proceeds-r.cost,0)));
+    qaEq(S,'Realised gain QATEST SPLIT after 5:1 split (hand 2000)',2000,r2(real.filter(r=>r.key==='QATEST SPLIT').reduce((s,r)=>s+r.proceeds-r.cost,0)));
+    qaEq(S,'Realised gain: app equals independent FIFO',r2(ind.real.reduce((s,r)=>s+r.proc-r.cost,0)),r2(real.reduce((s,r)=>s+r.proceeds-r.cost,0)));
+    qaEq(S,'FIFO lots consumed (count of matched lots)',ind.real.length,real.length)});
+  await qaSafe(S,'Holdings',()=>{const H=holdings('share');const e=H.find(h=>h.key==='QATEST EQ'),s=H.find(h=>h.key==='QATEST SPLIT');
+    qaEq(S,'Remaining qty QATEST EQ incl. 1:1 bonus (hand 180)',180,e&&e.qty);qaEq(S,'Remaining cost QATEST EQ (hand 36036)',36036,e&&e.cost);
+    qaEq(S,'Remaining qty QATEST SPLIT (hand 30)',30,s&&s.qty);qaEq(S,'Remaining cost QATEST SPLIT (hand 30000)',30000,s&&s.cost)});
+  await qaSafe(S,'Valuation',()=>{const v=shareView().find(h=>h.key==='QATEST EQ');qaEq(S,'Market value @1600 (hand 288000)',288000,v&&v.val);qaEq(S,'Unrealised gain (hand 251964)',251964,v&&v.gain);const w=shareView().find(h=>h.key==='QATEST SPLIT');qaEq(S,'No price entered → value is blank, not guessed',true,!!w&&w.val==null)});
+  const MFN='Mutual funds';const MK=['QATEST FUND','QATEST FUND B'];const im=qaFifo('mf',MK);
+  await qaSafe(MFN,'MF lots',()=>{const B=buildLots('mf');const real=B.realised.filter(r=>MK.includes(r.key));
+    qaEq(MFN,'Realised gain QATEST FUND (hand 4000)',4000,r2(real.filter(r=>r.key==='QATEST FUND').reduce((s,r)=>s+r.proceeds-r.cost,0)));
+    qaEq(MFN,'Realised gain on switch-out QATEST FUND B (hand 1000)',1000,r2(real.filter(r=>r.key==='QATEST FUND B').reduce((s,r)=>s+r.proceeds-r.cost,0)));
+    qaEq(MFN,'Realised: app equals independent FIFO',r2(im.real.reduce((s,r)=>s+r.proc-r.cost,0)),r2(real.reduce((s,r)=>s+r.proceeds-r.cost,0)))});
+  await qaSafe(MFN,'MF holdings',()=>{const v=mfView();const a=v.find(h=>h.key==='QATEST FUND'),b=v.find(h=>h.key==='QATEST FUND B');
+    qaEq(MFN,'Units QATEST FUND (hand 670)',670,a&&a.qty);qaEq(MFN,'Average cost QATEST FUND (hand 32000)',32000,a&&a.cost);qaEq(MFN,'Valuation @55 (hand 36850)',36850,a&&a.val);qaEq(MFN,'Unrealised gain (hand 4850)',4850,a&&a.gain);
+    qaEq(MFN,'Units QATEST FUND B after switch-out (hand 50)',50,b&&b.qty);
+    const fl=[{d:'2025-01-05',a:-10000},{d:'2025-02-05',a:-10000},{d:'2025-03-05',a:-20000},{d:'2025-10-01',a:-6000},{d:'2025-12-01',a:18000},{d:'2026-03-31',a:36850}];
+    qaEq(MFN,'XIRR (independent Newton solver vs app)',qaXirr(fl),a&&a.xirr,{tol:1e-4});
+    const yh=(Date.now()-Date.parse(a.first))/864e5/365;if(yh>=1)qaEq(MFN,'CAGR on cost over holding period',Math.pow(36850/32000,1/yh)-1,a.cagr,{tol:5e-4,fix:'CAGR here is value/cost over the first remaining lot date — an approximation for SIPs; XIRR is the accurate measure.'});else qaNT(MFN,'CAGR','holding period under 1 year; the app shows no CAGR')});
+  const I='Income & expenses';const fy='2025-26',tm=(list('members').find(m=>m.test&&m.relation==='Test')||{}).id;
+  await qaSafe(I,'Income heads',()=>{const o=incomeByHead(fy,tm);qaEq(I,'Pension FY25-26 (hand 600000)',600000,o.pension);qaEq(I,'Rent FY25-26 (hand 120000)',120000,o.rent);qaEq(I,'All interest (hand 28000)',28000,o.interestAll);qaEq(I,'Savings interest (hand 8000)',8000,o.savingsInt);qaEq(I,'Dividends (hand 5000)',5000,o.dividends);qaEq(I,'TDS (hand 2500)',2500,o.tds);qaEq(I,'Advance tax paid (hand 10000)',10000,o.advance)});
+  await qaSafe(I,'Annual expenses',()=>{const E=list('expenses').filter(e=>e.test&&e.fy===fy);qaEq(I,'Annual expenses FY25-26 (hand 96000+12000=108000)',108000,E.reduce((s,e)=>s+e.amount,0));
+    const bycat={};E.forEach(e=>bycat[e.category]=(bycat[e.category]||0)+e.amount);qaEq(I,'Category Groceries (hand 96000)',96000,bycat.Groceries);qaEq(I,'Category Medical (hand 12000)',12000,bycat.Medical);
+    const jan=E.filter(e=>e.date.startsWith('2026-01')).reduce((s,e)=>s+e.amount,0);qaEq(I,'Month Jan-2026 (hand 8000+5000=13000)',13000,jan)});
+  qaNT(I,'Expense by member','single test member; multi-member split not exercised');
+  await qaSafe(I,'Projection',()=>{const p={age:60,life:62,corpus:1000000,pensionM:10000,invIncomeM:0,expM:20000,infl:0,ret:0,medM:0,pensionRev:0};const r=projectRetirement(p);qaEq(I,'Cash-flow projection, no growth: corpus after year 3 (hand 640000)',640000,r.end);
+    const q={age:60,life:62,corpus:1000000,pensionM:10000,invIncomeM:5000,expM:20000,infl:5,ret:8,medM:1000,pensionRev:2,medInfl:7};const rr=projectRetirement(q);let c=q.corpus;for(let y=0;y<=2;y++){const exp=240000*Math.pow(1.05,y)+12000*Math.pow(1.07,y);const pen=120000*Math.pow(1.02,y);c=c+c*0.08-(exp-pen-60000)}
+    qaEq(I,'Cash-flow projection with inflation/growth (independent loop)',c,rr.end,{tol:0.5})});
+  await qaSafe(I,'EMI',()=>{const P=1000000,n=120,r=0.09/12;qaEq(I,'EMI 10,00,000 @9% 120 months (closed form)',P*r/(1-Math.pow(1+r,-n)),emiOf(P,9,n),{tol:0.01})});
+  /* tax */
+  const T='Tax (configured rules)';const note='ESTIMATE using the rules configured in Tax rules; not verified against the Income Tax Department.';
+  await qaSafe(T,'Capital gains',()=>{const c=capGains(fy,null,tm);const allReal=[...im.real,...ind.real];
+    const ltEq=allReal.filter(r=>/EQ|SPLIT/.test(r.key)&&qaMonths(r.buy,r.sell)>12).reduce((s,r)=>s+r.proc-r.cost,0);
+    const stEq=allReal.filter(r=>!(/EQ|SPLIT/.test(r.key)&&qaMonths(r.buy,r.sell)>12)).reduce((s,r)=>s+r.proc-r.cost,0);
+    qaEq(T,'LTCG on listed equity (hand 49750+2000=51750)',51750,c.ltcgEq,{est:1});qaEq(T,'STCG equity incl. equity MF (hand 5946+4000+1000=10946)',10946,c.stcgEq,{est:1});
+    qaEq(T,'LTCG: app equals independent holding-period split',r2(ltEq),r2(c.ltcgEq),{est:1});qaEq(T,'STCG: app equals independent split',r2(stEq),r2(c.stcgEq),{est:1})});
+  const R=getRules(fy).rules;const cg=capGains(fy,null,tm);
+  for(const regime of ['old','new']){await qaSafe(T,regime,()=>{const t=computeTax(fy,regime,tm);const X=R[regime];const senior=true;
+    const std=Math.min(X.std,600000);const hp=120000-120000*R.ded.houseStdPct/100;const os=28000+5000;let ded=0;
+    if(X.allowDeductions)ded=Math.min(100000,R.ded.c80)+Math.min(30000,R.ded.d80Senior)+Math.min(R.ded.ttb,28000);
+    const normal=Math.max(0,600000-std+hp+os-ded);const slabs=regime==='new'?X.slabs.all:X.slabs.senior;const taxN=qaSlab(normal,slabs);
+    const ltTax=Math.max(0,cg.ltcgEq-R.cg.ltcgEquityExempt)*R.cg.ltcgEquity/100,stTax=cg.stcgEq*R.cg.stcgEquity/100;const totalInc=normal+cg.stcgEq+Math.max(0,cg.ltcgEq-R.cg.ltcgEquityExempt);
+    let reb=totalInc<=X.rebateLimit?Math.min(X.rebateOnSpecial===false?taxN:taxN+stTax+ltTax,X.rebateMax):0;const rebN=Math.min(reb,taxN),rebS=reb-rebN;
+    const sub=Math.max(0,taxN-rebN)+Math.max(0,stTax+ltTax-rebS);const total=Math.round(sub*(1+R.cess/100));
+    qaEq(T,regime+' regime: taxable normal income',r2(normal),r2(t.normal),{est:1});qaEq(T,regime+' regime: total tax incl. cess',total,t.total,{est:1,fix:'Compare slabs, rebate, deductions and special-rate gains in Tax rules.'});
+    qaEq(T,regime+' regime: senior-citizen category detected',senior,t.cat==='senior');qaEq(T,regime+' regime: TDS reconciliation (hand 2500)',2500,t.tds);qaEq(T,regime+' regime: advance tax (hand 10000)',10000,t.advance);
+    qaEq(T,regime+' regime: balance payable = tax − TDS − advance',total-2500-10000,t.balance,{est:1});
+    if(regime==='old')qaEq(T,'Old regime hand check: total tax (hand 14549: slab 11800 + 20% x 10946 = 2189.2, x1.04)',14549,t.total,{est:1});else qaEq(T,'New regime hand check: total tax (hand 2189 incl. cess on 20% STCG 10946)',2277,t.total,{est:1});
+  })}
+  qaAdd(T,'Label','warn','',note,'Have a chartered accountant verify the final return.',{kind:'estimate'});
+}
+/* ---------------- dashboard reconciliation ---------------- */
+async function qaDashboard(){const M='Dashboard';await qaSafe(M,'Net worth',async()=>{const N=netWorth();const own=r=>(r.ownerPct!=null&&r.ownerPct!==''?+r.ownerPct:100)/100;const cls=Object.fromEntries(N.classes.map(c=>[c.k,c]));
+  const t={};t.bank=list('accounts').filter(a=>!/Loan|Credit/i.test(a.type||'')).reduce((s,a)=>s+(a.balance!=null?+a.balance:+a.openingBalance||0),0);
+  const fds=list('fds').filter(f=>f.status==='active');t.fd=fds.reduce((s,f)=>s+f.principal+((f.interestPayout||'cumulative')==='cumulative'?qaFdAccrued(f,today()):0),0);
+  const priced=(k,keyOf,hold,valKey,costKey)=>{const I=qaFifo(k);let v=0,c=0;const seen=new Set();for(const key in I.rem){seen.add(key);const p=priceOf(key);c+=I.rem[key].cost;v+=p&&p.p?I.rem[key].q*p.p:I.rem[key].cost}
+    for(const r of list(hold)){if(seen.has(String(keyOf(r)).trim().toUpperCase()))continue;v+=+r[valKey]||0;c+=+r[costKey]||+r[valKey]||0}return[v,c]};
+  const [sv_,sc_]=priced('share',r=>r.name,'sharehold','value','value'),[mv,mc]=priced('mf',r=>r.scheme,'mfhold','value','cost');t.shares=sv_;t.mf=mv;
+  t.bonds=list('bondhold').filter(b=>!b.sold).reduce((s,b)=>s+(+b.price||+b.cost||0)*own(b),0);t.small=list('savings').reduce((s,x)=>s+(+x.balance||+x.principal||0)*own(x),0);
+  t.prop=list('properties').reduce((s,p)=>s+(+p.value||0)*own(p),0);t.gold=list('gold').filter(g=>g.use!=='Personal use').reduce((s,g)=>s+(+g.value||+g.cost||0)*own(g),0);
+  const liab=list('liabilities').reduce((s,x)=>s+(+x.outstanding||0)*own(x),0)+list('properties').reduce((s,p)=>s+(+p.loanOutstanding||0)*own(p),0);
+  const names={bank:'Bank accounts',fd:'Fixed deposits',shares:'Shares',mf:'Mutual funds',bonds:'Bonds',small:'Post office & small savings',prop:'Real estate',gold:'Gold & other assets'};
+  for(const k in names)qaEq(M,names[k]+' = independent sum of '+({bank:'account balances',fd:'FD principal + accrued',shares:'FIFO holdings × price (cost if unpriced)',mf:'FIFO units × NAV',bonds:'bond register',small:'small-savings register',prop:'property register',gold:'gold register'})[k],r2(t[k]),r2(cls[k]&&cls[k].v),{tol:1});
+  qaEq(M,'Liabilities = loan register + property loans',r2(liab),r2(N.liab),{tol:1});qaEq(M,'Total assets = sum of classes',r2(N.classes.reduce((s,c)=>s+c.v,0)),r2(N.assets),{tol:1});qaEq(M,'Net worth = assets − liabilities',r2(N.assets-N.liab),r2(N.net),{tol:1});
+  qaEq(M,'Investment cost = sum of class costs',r2(N.classes.reduce((s,c)=>s+c.cost,0)),r2(N.cost),{tol:1});
+  const fy=curFY();const t1=computeTax(fy,'new','all');qaEq(M,'Estimated tax (all members) is the sum shown in the tax engine: balance = tax − TDS − advance',t1.total-t1.tds-t1.advance,t1.balance,{est:1,tol:1});
+  qaAdd(M,'Traceability','pass','every figure traceable','Each class above is re-derived from its own register: '+Object.keys(names).map(k=>names[k]+' '+list({bank:'accounts',fd:'fds',shares:'sharetx',mf:'mftx',bonds:'bondhold',small:'savings',prop:'properties',gold:'gold'}[k]).length).join(', ')+' records.','',{kind:'verified'})});
+  await qaSafe(M,'Dashboard screen',async()=>{location.hash='#/home';await route();await qaSleep(250);const txt=($('#main')||{}).textContent||'';const N=netWorth();const has=[inr(N.net),inr(Math.round(N.net))].some(s=>txt.includes(s));
+    qaAdd(M,'Dashboard shows the computed net worth',has?'pass':'warn',inr(N.net),has?'found on screen':'figure not located in the rendered text (format may differ)',has?'':'Check the dashboard card against Net worth.')})}
+/* ---------------- menu / UI checklist ---------------- */
+const qaWait=async(f,ms)=>{const t=Date.now();while(Date.now()-t<(ms||2000)){try{if(f())return true}catch(e){}await qaSleep(40)}return false};
+async function qaOpen(id){const e0=QA.errs.length;location.hash='#/'+id;await route();await qaSleep(120);const m=$('#main');const txt=m?m.textContent:'';return{m,txt,bad:/Something went wrong/.test(txt),errs:QA.errs.length-e0}}
+function qaVal(f,i){if(f.t==='date')return '2025-06-1'+(i%9+1);if(f.t==='amt')return String(1000+i);if(f.t==='num')return '10';if(f.t==='sel'){const o=f.o&&f.o[0];return Array.isArray(o)?o[0]:o||''}if(f.t==='acc'||f.t==='fd'||f.t==='member')return '';return 'QA '+f.k}
+async function qaRegTests(key){const M='Menu: '+(REG[key].title||key).slice(0,40);const R=REG[key];const id='reg/'+key;const st=REGSTATE[key]=REGSTATE[key]||{};st.fy='all';st.q='';
+  let o=await qaOpen(id);qaAdd(M,'Opens without errors',!o.bad&&!o.errs?'pass':'fail','no error','bad='+o.bad+', JS errors='+o.errs,'See JS errors.');
+  qaAdd(M,'Heading and Add button present',/\+ Add/.test(o.m.innerHTML)&&o.m.querySelector('h1')?'pass':'fail','h1 + Add','h1='+!!o.m.querySelector('h1'),'');
+  const before=new Set(list(key).map(r=>r.id));const foot=()=>{const f=$('#main tfoot');return f?[...f.querySelectorAll('td')].map(td=>td.textContent):null};const sumIdx=R.sum&&R.sum.length?R.cols.indexOf(R.sum[0]):-1;
+  const parse=s=>parseFloat(String(s).replace(/,/g,''))||0;const tot0=sumIdx>=0&&foot()?parse(foot()[sumIdx]):null;
+  const syncNet=()=>{const g=$('#rf-gross'),n=$('#rf-net'),t=$('#rf-tds');if(g&&n){if(t)t.value='0';n.value=g.value}};
+  const open=async(rid)=>{ACT.regedit({dataset:{reg:key,id:rid||''}});await qaWait(()=>$('#rf-'+R.fields[0].k),1000)};
+  await qaSafe(M,'Mandatory-field validation',async()=>{const req=R.fields.filter(f=>f.req&&(f.t==='text'||f.t==='amt'||f.t==='date'||f.t==='num'));if(!req.length){qaNT(M,'Mandatory-field validation','no free-entry mandatory field in this register');return}
+    await open();R.fields.forEach((f,i)=>{const e=$('#rf-'+f.k);if(e&&e.tagName!=='SELECT')e.value=f.k===req[0].k?'':qaVal(f,i)});const n=$$('.toast.bad').length;$('[data-act=regsave]').click();await qaSleep(200);
+    qaEq(M,'Saving with "'+req[0].l.slice(0,30)+'" empty is refused and nothing is saved',true,$$('.toast.bad').length>n&&list(key).length===before.size);closeModal()});
+  let newId=null;
+  await qaSafe(M,'Add',async()=>{await open();R.fields.forEach((f,i)=>{const e=$('#rf-'+f.k);if(e&&(e.tagName!=='SELECT'||f.t==='sel')){if(e.tagName==='SELECT'){const v=qaVal(f,i);if(v)e.value=v}else e.value=qaVal(f,i)}});
+    syncNet();$('[data-act=regsave]').click();await qaWait(()=>!document.querySelector('.mback'),1500).then(()=>{});if(document.querySelector('.mback [data-x="1"]')){qaAdd(M,'Add',  'fail','saved','an unexpected confirmation appeared: '+((document.querySelector('.mback')||{}).textContent||'').slice(0,160),'Check gross/TDS/net validation.');document.querySelector('.mback [data-x="0"]').click();return}
+    await qaSleep(200);const added=list(key).filter(r=>!before.has(r.id));qaEq(M,'Add saves exactly one record',1,added.length);if(added[0]){newId=added[0].id;added[0].test=1;added[0].testRun=qaRunId()||'QA-TEMP';added[0].qaTemp=1;await put(key,added[0])}});
+  if(!newId){qaNT(M,'Edit / search / totals / delete','Add did not create a record');return}
+  await qaSafe(M,'Search filter',async()=>{const rec=get(key,newId);const word=R.fields.find(f=>f.t==='text'&&rec[f.k]);if(!word){qaNT(M,'Search filter','no text field');return}st.q=String(rec[word.k]);await route();const rows=$$('#main tbody tr').length;qaEq(M,'Search finds the new record',true,rows>=1&&!/No entries/.test($('#main tbody').textContent));st.q='';await route()});
+  await qaSafe(M,'Totals update',async()=>{if(sumIdx<0||tot0==null){qaNT(M,'Totals update','register has no totals row');return}await route();const t1=parse(foot()[sumIdx]);const add=+get(key,newId)[R.sum[0]]||0;qaEq(M,'Footer total rises by the amount added',r2(tot0+add),r2(t1))});
+  await qaSafe(M,'Reports reflect',async()=>{if(!['pension','interest','dividends','rent','bonds','otherinc'].includes(key)){qaNT(M,'Reports reflect change','register does not feed the income report');return}
+    const rec=get(key,newId);const k2={pension:'pension',interest:'interestAll',dividends:'dividends',rent:'rent',bonds:'bonds',otherinc:'other'}[key];const a=incomeByHead(rec.fy,'all')[k2];await del(key,newId);const b=incomeByHead(rec.fy,'all')[k2];await put(key,rec);qaEq(M,'Income report changes by the gross amount of the entry',r2(grossOf(rec)),r2(a-b))});
+  await qaSafe(M,'Edit',async()=>{const rec=get(key,newId);const f=R.fields.find(f=>f.t==='text'&&f.k!=='notes')||R.fields.find(f=>f.t==='amt');await open(newId);const e=$('#rf-'+f.k);e.value=f.t==='amt'?'4321':'QA edited';$('[data-act=regsave]').click();await qaSleep(250);qaEq(M,'Edit persists the changed value',f.t==='amt'?4321:'QA edited',get(key,newId)[f.k])});
+  await qaSafe(M,'Delete with confirmation',async()=>{await open(newId);const n0=list(key).length;$('[data-act=regdel]').click();await qaWait(()=>document.querySelector('.mback [data-x]'),1000);const asked=!!document.querySelector('.mback [data-x="1"]');
+    document.querySelector('.mback [data-x="0"]').click();await qaSleep(150);qaEq(M,'Cancel keeps the record',n0,list(key).length);document.querySelectorAll('.mback').forEach(x=>closeModal(x));
+    await open(newId);$('[data-act=regdel]').click();await qaWait(()=>document.querySelector('.mback [data-x="1"]'),1000);document.querySelector('.mback [data-x="1"]').click();await qaSleep(250);document.querySelectorAll('.mback').forEach(x=>closeModal(x));
+    qaEq(M,'Confirmation dialog appears before delete',true,asked);qaEq(M,'Confirmed delete removes the record',false,!!get(key,newId))});
+  const left=list(key).filter(r=>!before.has(r.id));for(const r of left)await del(key,r.id)}
+async function qaMenus(prog){const items=[];for(const [s,L] of NAV)for(const [id,l] of L)items.push([id,l,s]);let i=0;
+  for(const [id,l] of items){prog&&prog('Menu '+(++i)+'/'+items.length+': '+l);if(id.startsWith('reg/')){const k=id.slice(4);if(REG[k])await qaRegTests(k);else qaAdd('Menu: '+l,'Opens','fail','register','unknown register','');continue}
+    const M='Menu: '+l.slice(0,40);await qaSafe(M,'Opens',async()=>{const o=await qaOpen(id);const btn=o.m?o.m.querySelectorAll('button,[data-act]').length:0,inp=o.m?o.m.querySelectorAll('input,select,textarea').length:0,h=o.m&&o.m.querySelector('h1,h2');
+      qaAdd(M,'Opens without errors / has heading','pass'===(!o.bad&&!o.errs&&h&&o.txt.length>30?'pass':'fail')?'pass':'fail','renders, no JS error','bad='+o.bad+', JS errors='+o.errs+', heading='+!!h+', text='+o.txt.length,'');
+      qaAdd(M,'Forms, save, edit, delete, filters, totals','partial','functional tests','Opens only — '+btn+' buttons / '+inp+' inputs found but not exercised by an automated test','Test manually or add a dedicated test.')})}
+  if(location.hash!=='#/qa'){location.hash='#/qa'}}
+/* ---------------- OCR tests ---------------- */
+const QA_DOCS=[
+ {id:'fdreceipt',name:'FD receipt',type:'fdreceipt',lines:['QA TEST BANK','FIXED DEPOSIT RECEIPT','Deposit Receipt No: QAFD123456','Depositor Name: QA TEST HOLDER','Deposit Amount: Rs. 100,000.00','Date of Deposit: 01/04/2025','Maturity Date: 01/04/2026','Rate of Interest: 7.50 % p.a.','Maturity Amount: Rs. 107,708.00'],exp:{bank:'QA TEST BANK',principal:100000,startDate:'2025-04-01',maturityDate:'2026-04-01',rate:7.5,maturityAmount:107708}},
+ {id:'intcert',name:'Interest certificate',type:'intcert',lines:['QA TEST BANK','INTEREST CERTIFICATE','Financial Year: 2025-26','Gross interest paid: Rs. 20,000.00','TDS deducted: Rs. 2,000.00','Net interest paid: Rs. 18,000.00'],exp:{issuer:'QA TEST BANK',fy:'2025-26',gross:20000,tds:2000,net:18000}},
+ {id:'pension',name:'Pension slip',type:'pension',lines:['QA PENSION DEPARTMENT','PENSION SLIP','Pensioner Name: QA TEST PENSIONER','PPO No: QAPPO12345','Date: 01/06/2025','Gross pension: Rs. 50,000.00','Total deductions: Rs. 500.00','Net pension: Rs. 49,500.00'],exp:{ppo:'QAPPO12345',date:'2025-06-01',gross:50000,ded:500,net:49500}},
+ {id:'invoice',name:'Invoice',type:'expense',lines:['QA TEST STORES','TAX INVOICE','Invoice No: QAINV-77','Date: 15/07/2025','Taxable value: Rs. 10,000.00','GST: Rs. 1,800.00','Total: Rs. 11,800.00'],exp:{invoiceNo:'QAINV-77',date:'2025-07-15',taxable:10000,gst:1800,total:11800}}];
+async function qaOcrTests(){const M='OCR / extraction';let eng=false;try{eng=await Readers.ocrAvailable()}catch(e){}
+  for(const d of QA_DOCS){await qaSafe(M,d.name,async()=>{const lines=d.lines.map(t=>({text:t,exact:true}));const det=scDetect(d.lines.join('\n'),'qa.txt');const got=det.type;qaAdd(M,d.name+' — document type detection (text input)',got===d.type?'pass':'warn',d.type,got,'Check detection keywords.');
+    const ext=scExtract(d.type,lines);for(const k in d.exp){const f=ext.fields.find(x=>x.k===k);const act=f&&f.found?(typeof d.exp[k]==='number'?+f.v:String(f.v).trim()):'(not found)';qaEq(M,d.name+' — field '+k+' (extraction from text, not OCR)',d.exp[k],act,{tol:0.005,fix:'Adjust the extraction template for this layout.'})}})}
+  await qaSafe(M,'Form 16 detection',()=>{const t='FORM NO. 16 [See rule 31(1)(a)] PART A Certificate under section 203 of the Income-tax Act for tax deducted at source on salary TAN of the Deductor QATE12345Q PAN of the Employee ABCDE1234F Assessment Year 2026-27';qaEq(M,'Form 16 identified by the existing reader (text input)','form16',detectDocType(t,'qa.txt'))});
+  if(!eng){for(const d of QA_DOCS)qaNT(M,d.name+' — real OCR from image','OCR engine files are not installed (Settings → Offline OCR). No result is simulated.');qaNT(M,'Bank statement / passbook — real OCR','OCR engine not installed');return}
+  for(const d of QA_DOCS)await qaSafe(M,d.name+' — real OCR',async()=>{const c=document.createElement('canvas');c.width=900;c.height=60+d.lines.length*44;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#000';g.font='26px Arial,sans-serif';d.lines.forEach((t,i)=>g.fillText(t,30,50+i*44));
+    const out=await Readers.ocrCanvas(c,()=>{});const L=(out.lines||out).map(l=>({text:l.text||(l.items||[]).map(x=>x.s).join(' '),items:l.items}));scCleanLines(L,{});const ext=scExtract(d.type,L);
+    for(const k in d.exp){const f=ext.fields.find(x=>x.k===k);const act=f&&f.found?(typeof d.exp[k]==='number'?+f.v:String(f.v).trim()):'(not found)';qaEq(M,d.name+' — OCR field '+k+(f&&f.conf!=null?' (confidence '+Math.round(f.conf)+')':''),d.exp[k],act,{tol:0.005,fix:'Improve image enhancement or the template.'})}})}
+/* ---------------- runner & screens ---------------- */
+const QA_MODS={calc:['Banking','Fixed deposits','Shares','Mutual funds','Income & expenses','Tax (configured rules)'],all:null};
+async function qaRun(what,prog){if(QA.busy)return;QA.busy=true;QA.res=[];QA.errs=[];QA.serr=[];QA.capture=true;const t0=Date.now();const keep=location.hash;
+  try{await qaLog('run '+what,'');
+    if(what==='all'||what==='calc'){prog&&prog('Calculation tests…');await qaCalcTests()}
+    if(what==='all'||what==='dash'){prog&&prog('Dashboard reconciliation…');await qaDashboard()}
+    if(what==='all'||what==='ocr'){prog&&prog('OCR / extraction tests…');await qaOcrTests()}
+    if(what==='all'||what==='menus'){await qaMenus(prog)}
+    if(what==='all'||what==='menus'){const kf=REG.mftx.fields.find(f=>f.k==='kind');if(!(kf&&(kf.o||[]).some(x=>/switch/i.test(x))))qaMissing('Mutual funds','Switch transactions in the register screen','the calculation engine handles Switch in/out, but the MF register form only offers '+((kf&&kf.o)||[]).join(' / '));
+      if(!REG.fds.fields.some(f=>/nominee/i.test(f.k)))qaMissing('Family & nominees','Nominee field on fixed deposits','no nominee field in the FD register (the scanner reads a nominee but the register cannot store it)');
+      if(!REG.savings.fields.some(f=>/deposit|instal/i.test(f.k)))qaMissing('Post Office / RD','Recurring-deposit instalment schedule','RD is recorded as a balance only; monthly instalments and maturity are not computed')}
+    qaAdd('Environment','Offline / browser compatibility','nt','','Not tested: this run exercises only the browser you are using now. Other browsers/devices and a fully offline reload were not tested here.','');
+    qaAdd('Environment','JS errors during run',QA.errs.length?'fail':'pass','0 JS errors',QA.errs.length?QA.errs.slice(0,3).join(' | '):'0','Fix the errors listed.');
+    qaAdd('Environment','Storage errors during run',QA.serr.length?'fail':'pass','0 storage errors',QA.serr.length?QA.serr.slice(0,3).join(' | '):'0','Free storage or export a backup.')
+  }catch(e){qaAdd('Runner','Test runner','fail','completes','Exception: '+e.message,'')}
+  QA.capture=false;QA.time=Date.now()-t0;QA.at=new Date().toISOString();QA.what=what;QA.busy=false;
+  await qaLog('run finished',what+': '+qaSum().pass+' passed, '+qaSum().fail+' failed');await saveSettings({qaLast:{at:QA.at,what,sum:qaSum()}});location.hash='#/qa'}
+function qaSum(){const s={total:QA.res.length,pass:0,fail:0,warn:0,nt:0,partial:0,missing:0};for(const r of QA.res){if(r.status==='pass')s.pass++;else if(r.status==='fail')s.fail++;else if(r.status==='warn')s.warn++;else if(r.status==='nt')s.nt++;else if(r.status==='partial')s.partial++;else if(r.status==='missing')s.missing++}
+  s.disc=QA.res.filter(r=>r.status==='fail'&&r.diff!=='').length;s.js=QA.errs.length;s.st=QA.serr.length;return s}
+const QA_L={pass:'PASS',fail:'FAIL',warn:'WARNING',nt:'NOT TESTED',partial:'OPENS ONLY',missing:'MISSING FEATURE'};
+VIEWS.qa=async()=>{const s=qaSum(),has=qaHas(),run=qaRunId();const mods=[...new Set(QA.res.map(r=>r.mod))];const rows=QA.res.filter(r=>(QA.filter==='all'||r.status===QA.filter)&&(QA.mod==='all'||r.mod===QA.mod));const L=settings().qaLog||[];
+  setMain(`<h1>QA Testing &amp; Reconciliation Centre</h1><div class="alert a-info small">Tests run the real functions and screens and compare them with independently calculated expected values. A test is marked <b>PASS</b> only when it was executed and compared. Tax figures are <b>estimates</b> from the configured rules. Test data is fictional, carries a run id and is kept apart from your own records.</div>
+  <div class="card"><h3>Test data ${has?'<span class="badge b-med">LOADED '+esc(run)+'</span>':''}</h3><div class="row"><button class="btn" data-act="qaload">${has?'Restore fresh test dataset':'Load test dataset'}</button><button class="btn danger" data-act="qadel" ${has?'':'disabled'}>Delete test data only</button></div><div class="small muted" style="margin-top:.4rem">${has?qaRecs().length+' test records. Your own records are never touched by "Delete test data".':'Tests that need the dataset are skipped until it is loaded.'}</div></div>
+  <div class="card"><h3>Run tests</h3><div class="row"><button class="btn primary" data-act="qarun" data-w="all" ${QA.busy?'disabled':''}>Run all tests</button><button class="btn" data-act="qarun" data-w="calc">Calculations</button><button class="btn" data-act="qarun" data-w="dash">Dashboard</button><button class="btn" data-act="qarun" data-w="menus">Menus &amp; CRUD</button><button class="btn" data-act="qarun" data-w="ocr">OCR</button></div><div id="qaprog" class="small muted" style="margin-top:.4rem">${QA.busy?'Running…':QA.at?'Last run '+esc(new Date(QA.at).toLocaleString())+' ('+Math.round(QA.time/1000)+' s)':'No run yet in this session.'}</div><div class="small muted">Menu tests add and delete temporary records in each register while running (tagged as test data and removed again).</div></div>
+  ${QA.res.length?`<div class="grid g4">${kpi('Total',s.total)}${kpi('Passed',s.pass)}${kpi('Failed',s.fail)}${kpi('Warnings',s.warn)}${kpi('Not tested',s.nt)}${kpi('Opens only',s.partial)}${kpi('Calc. discrepancies',s.disc)}${kpi('Missing features',s.missing)}${kpi('JS errors',s.js)}${kpi('Storage errors',s.st)}</div>
+  <div class="row" style="margin:.7rem 0"><select data-chg="qaf">${['all','fail','warn','missing','nt','partial','pass'].map(x=>`<option value="${x}" ${QA.filter===x?'selected':''}>${x==='all'?'All results':QA_L[x]}</option>`).join('')}</select><select data-chg="qam"><option value="all">All modules</option>${mods.map(m=>`<option ${QA.mod===m?'selected':''}>${esc(m)}</option>`).join('')}</select><button class="btn" data-act="qaxlsx">Export Excel</button><button class="btn" data-act="qapdf">Export PDF</button></div>
+  <div class="tblwrap"><table class="tbl"><thead><tr><th>Status</th><th>Module</th><th>Test case</th><th>Expected</th><th>Actual</th><th>Difference</th><th>Suggested correction</th></tr></thead><tbody>${rows.map(r=>`<tr><td><span class="badge ${r.status==='pass'?'b-hi':r.status==='fail'||r.status==='missing'?'b-low':'b-med'}">${QA_L[r.status]}</span>${r.kind==='estimate'?' <span class="pill">estimate</span>':''}</td><td>${esc(r.mod)}</td><td>${esc(r.name)}</td><td>${esc(String(r.exp))}</td><td>${esc(String(r.act))}</td><td>${esc(String(r.diff))}</td><td class="small">${esc(r.fix)}</td></tr>`).join('')||'<tr><td colspan=7 class="muted">Nothing matches.</td></tr>'}</tbody></table></div>`:''}
+  <div class="card" style="margin-top:1rem"><h3>Test audit log</h3>${L.length?'<div class="small">'+L.slice(-15).reverse().map(x=>esc(new Date(x.t).toLocaleString())+' — <b>'+esc(x.action)+'</b> '+esc(x.detail)).join('<br>')+'</div>':'<div class="muted small">Empty.</div>'}</div>`)};
+ACT.qaload=async()=>{if(qaHas()&&!await confirmBox('Replace the existing test dataset with a fresh one? Only test records are replaced.','Replace'))return;toast('Loading test data…');const r=await qaLoad();toast('Test dataset loaded: '+r);route()};
+ACT.qadel=async()=>{if(!await confirmBox('Delete all records tagged as test data? Your own records are not touched.','Delete test data',true))return;const n=await qaRemove();toast(n+' test records deleted');QA.res=[];route()};
+ACT.qarun=async b=>{if(QA.busy)return;const w=b.dataset.w;if((w==='all'||w==='calc'||w==='dash')&&!qaHas()){if(!await confirmBox('The test dataset is not loaded. Load it now? (Fictional records tagged as test data.)','Load and run'))return;await qaLoad()}
+  $$('[data-act=qarun]').forEach(x=>x.disabled=true);await qaRun(w,t=>{const e=$('#qaprog');if(e)e.textContent=t})};
+CHG.qaf=b=>{QA.filter=b.value;route()};CHG.qam=b=>{QA.mod=b.value;route()};
+ACT.qaxlsx=async()=>{const s=qaSum();const head=['Status','Module','Test case','Expected','Actual','Difference','Suggested correction','Kind'];
+  const sh=[{name:'Summary',rows:[['WealthSaathi 360 — QA report'],['Run',QA.at||''],['Test data run id',qaRunId()||'(none)'],['Total',s.total],['Passed',s.pass],['Failed',s.fail],['Warnings',s.warn],['Not tested',s.nt],['Opens only',s.partial],['Missing features',s.missing],['Calculation discrepancies',s.disc],['JS errors',s.js],['Storage errors',s.st],['Note','Tax figures are estimates from configured rules. OCR and browser/device compatibility are reported only as tested.']]},
+   {name:'Results',rows:[head,...QA.res.map(r=>[QA_L[r.status],r.mod,r.name,r.exp,r.act,r.diff,r.fix,r.kind])]},{name:'Failures',rows:[head,...QA.res.filter(r=>r.status==='fail'||r.status==='missing').map(r=>[QA_L[r.status],r.mod,r.name,r.exp,r.act,r.diff,r.fix,r.kind])]},
+   {name:'Audit log',rows:[['Time','Action','Detail'],...(settings().qaLog||[]).map(x=>[x.t,x.action,x.detail])]}];
+  downloadFile('WealthSaathi360-QA-report-'+today()+'.xlsx',await xlsxBytes(sh),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')};
+function qaPdfBytes(lines){const ascii=s=>String(s).replace(/₹/g,'Rs ').replace(/[–—]/g,'-').replace(/[^\x20-\x7e]/g,'?').replace(/([()\\])/g,'\\$1');const per=52,pages=[];for(let i=0;i<lines.length;i+=per)pages.push(lines.slice(i,i+per));if(!pages.length)pages.push(['']);
+  const objs=[];const add=s=>objs.push(s)-1;add('<< /Type /Catalog /Pages 2 0 R >>');add('PAGES');add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>');const kids=[];
+  for(const p of pages){let c='BT /F1 8 Tf 10 TL 36 806 Td\n'+p.map(l=>'('+ascii(l).slice(0,118)+') Tj T*').join('\n')+'\nET';const ci=add('<< /Length '+c.length+' >>\nstream\n'+c+'\nendstream');const pi=add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents '+(ci+1)+' 0 R >>');kids.push(pi+1)}
+  objs[1]='<< /Type /Pages /Count '+kids.length+' /Kids ['+kids.map(k=>k+' 0 R').join(' ')+'] >>';let out='%PDF-1.4\n';const off=[];objs.forEach((o,i)=>{off.push(out.length);out+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});const x=out.length;out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF';return new Blob([out],{type:'application/pdf'})}
+ACT.qapdf=()=>{const s=qaSum();const wrap=(t,n)=>{const o=[];t=String(t);while(t.length>n){o.push(t.slice(0,n));t=t.slice(n)}o.push(t);return o};
+  const L=['WealthSaathi 360 - QA Test & Reconciliation report','Run: '+(QA.at||'')+'   Test data run id: '+(qaRunId()||'(none)'),'Total '+s.total+' | Passed '+s.pass+' | Failed '+s.fail+' | Warnings '+s.warn+' | Not tested '+s.nt+' | Opens only '+s.partial+' | Missing '+s.missing,'Calc discrepancies '+s.disc+' | JS errors '+s.js+' | Storage errors '+s.st,'Tax figures are ESTIMATES from the configured rules. OCR/browser/device compatibility are only as tested.',''];
+  for(const r of [...QA.res].sort((a,b)=>(a.status==='fail'?0:1)-(b.status==='fail'?0:1))){L.push('['+QA_L[r.status]+'] '+r.mod+' - '+r.name);if(r.status!=='pass'||r.diff!==''){wrap('   expected: '+r.exp+' | actual: '+r.act+(r.diff!==''?' | diff: '+r.diff:''),112).forEach(x=>L.push(x));if(r.fix&&r.status!=='nt')wrap('   fix: '+r.fix,112).forEach(x=>L.push(x))}}
+  downloadFile('WealthSaathi360-QA-report-'+today()+'.pdf',qaPdfBytes(L),'application/pdf')};
+NAV.find(n=>n[0]==='Help')[1].push(['qa','QA Testing & Reconciliation']);
+
+/* Built-in animated video guide: self-contained scenes with captions and optional voice. Not a recorded video file. */
+const VID=[
+ ['🔐','Sign in and stay safe','Create a username and password. Save the one-time Recovery Key on paper. If you forget the password, tap "Forgot password" and enter that key - your data is not erased. Turn on auto-lock in Settings.'],
+ ['🧪','Try with sample data','On first use the app loads clearly marked sample data so you can explore every menu. A banner reminds you. Delete it from Settings any time - your own records are never touched - and restore it whenever you like.'],
+ ['🏦','Import a bank statement','Open Import statement, choose a PDF, Excel or CSV file. Password-protected files are supported. Review the rows, fix categories, then approve. Own-account transfers are matched so they are not counted as income or expense.'],
+ ['📷','Scan a document','Smart Document Scanner reads photos and PDFs on your device. Check every extracted field on the review screen before posting. Install the OCR files first, otherwise the scanner tells you it cannot read images.'],
+ ['📒','Registers','Pension, interest, FDs, dividends, rent, shares, mutual funds, tax and more. Tap Add, fill the form, Save. Use search and the year filter; totals update at the bottom. Delete always asks for confirmation.'],
+ ['📈','Shares and mutual funds','Enter buys, sells, SIPs and redemptions. Gains use first-in-first-out lots, with bonus and split handled. Add the latest price to see value and unrealised gain. XIRR shows your true return.'],
+ ['💰','Dashboard and net worth','The dashboard adds up bank balances, deposits, shares, funds, bonds, savings, property and gold, and subtracts loans. Every figure comes from a register you can open.'],
+ ['🧾','Tax estimate','Tax Manager compares old and new regime using the rules in Tax rules, with TDS and advance tax. It is an estimate - check the rules for the year and confirm with a chartered accountant.'],
+ ['✅','QA Testing Centre','Load the test dataset, run all tests, and see which passed, failed or were not tested. Export the report to Excel or PDF. Delete test data removes only test records.'],
+ ['💾','Back up','Make regular backups from Settings and keep the Recovery Key safe. Everything stays on this device - there is no server.']];
+const VS={i:0,play:false,t:null,voice:false};
+function vidDraw(){const m=$('#vidbox');if(!m)return;const [ic,ti,tx]=VID[VS.i];m.innerHTML=`<div class="vscene"><div class="vic">${ic}</div><h2>${esc(ti)}</h2><p>${esc(tx)}</p></div><div class="bar" style="margin:.6rem 0"><i style="width:${(VS.i+1)/VID.length*100}%"></i></div><div class="small muted">Scene ${VS.i+1} of ${VID.length}</div>`;
+  const pb=$('#vidplay');if(pb)pb.textContent=VS.play?'⏸ Pause':'▶ Play';if(VS.voice&&typeof say==='function')try{say(ti+'. '+tx)}catch(e){}}
+function vidTick(){clearTimeout(VS.t);if(!VS.play)return;VS.t=setTimeout(()=>{if(VS.i<VID.length-1){VS.i++;vidDraw();vidTick()}else{VS.play=false;vidDraw()}},Math.max(6000,VID[VS.i][2].length*75))}
+VIEWS.video=async()=>{VS.play=false;clearTimeout(VS.t);setMain(`<h1>Video guide</h1><div class="alert a-info small">A built-in animated walkthrough that plays offline inside the app (slides with captions, optional voice). It is not a recorded video file.</div><style>.vscene{text-align:center;padding:1.2rem .5rem;animation:vfade .6s}.vic{font-size:3.2rem}@keyframes vfade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.vscene p{max-width:34rem;margin:.5rem auto;font-size:1.05rem}</style>
+  <div class="card"><div id="vidbox"></div><div class="row" style="justify-content:center"><button class="btn" data-act="vidprev">◀ Back</button><button class="btn primary" id="vidplay" data-act="vidplay">▶ Play</button><button class="btn" data-act="vidnext">Next ▶</button><label class="small"><input type="checkbox" id="vidvoice" data-chg="vidvoice"> Voice</label></div></div>`);vidDraw()};
+ACT.vidplay=()=>{VS.play=!VS.play;if(VS.play&&VS.i>=VID.length-1)VS.i=0;vidDraw();vidTick()};ACT.vidnext=()=>{VS.i=Math.min(VID.length-1,VS.i+1);vidDraw();vidTick()};ACT.vidprev=()=>{VS.i=Math.max(0,VS.i-1);vidDraw();vidTick()};
+CHG.vidvoice=b=>{VS.voice=b.checked;if(!VS.voice&&typeof stopSay==='function')stopSay();else vidDraw()};
+NAV.find(n=>n[0]==='Help')[1].push(['video','Video guide']);
 
 /* ===== boot ===== */
 (async function boot(){

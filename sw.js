@@ -2,7 +2,7 @@
    - Caches only the app shell (page, manifest, icons, optional vendor/OCR files). Your financial data lives in IndexedDB and is never put in this cache.
    - index.html is fetched network-first so updates arrive; the cached copy is used when offline.
    - A new version waits until you press "Update now" in the app (safe activation); it never swaps silently mid-use. */
-const VERSION='ws360-2.2.0';
+const VERSION='ws360-2.3.0';
 const OCR='ws360-ocr';const OCR_FILES=['vendor/tesseract/tesseract.min.js','vendor/tesseract/worker.min.js','vendor/tesseract/tesseract-core.wasm.js','vendor/tesseract/tesseract-core-simd.wasm.js','vendor/tesseract/tesseract-core-lstm.wasm.js','vendor/tesseract/tesseract-core-simd-lstm.wasm.js','vendor/tesseract/lang/eng.traineddata'];
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(Promise.all([caches.open(VERSION).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>null)))),caches.open(OCR).then(c=>Promise.all(OCR_FILES.map(u=>c.match(u).then(h=>h||fetch(u).then(r=>r.ok?c.put(u,r):null)).catch(()=>null))))]))});
