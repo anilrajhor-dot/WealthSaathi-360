@@ -4038,6 +4038,10 @@ const VID=[
  ['💰','Dashboard and net worth','The dashboard adds up bank balances, deposits, shares, funds, bonds, savings, property and gold, and subtracts loans. Every figure comes from a register you can open.'],
  ['🧾','Tax estimate','Tax Manager compares old and new regime using the rules in Tax rules, with TDS and advance tax. It is an estimate - check the rules for the year and confirm with a chartered accountant.'],
  ['✅','QA Testing Centre','Load the test dataset, run all tests, and see which passed, failed or were not tested. Export the report to Excel or PDF. Delete test data removes only test records.'],
+ ['🙋','Ask the assistant','Open Help → Ask the assistant and type or speak a question such as "how do I add a share purchase?" or "what is my net worth?". It answers from the help topics and from your own data on this device. Nothing is sent anywhere. Use the Help screen for step-by-step guides and this video.'],
+ ['👤','Your photo and profile','Open My profile and tap Upload or take photo. The picture stays on this device, is cropped to a square and shows in the side menu. Remove it any time. Also fill your date of birth so senior-citizen tax slabs apply.'],
+ ['🔑','Forgot your password','On the login screen tap Forgot password and enter the Recovery Key you saved. Choose a new password; your data is kept and a new Recovery Key is shown. Without the key nobody can recover the data. Your phone can fill the saved password after fingerprint or face check.'],
+ ['🏷️','Nominee and Post Office RD','On a fixed deposit enter the nominee and relationship. For a Post Office RD enter the monthly instalment, months and instalments paid; the Post Office screen then shows the estimated maturity. Check it against your passbook.'],
  ['💾','Back up','Make regular backups from Settings and keep the Recovery Key safe. Everything stays on this device - there is no server.']];
 const VS={i:0,play:false,t:null,voice:false};
 function vidDraw(){const m=$('#vidbox');if(!m)return;const [ic,ti,tx]=VID[VS.i];m.innerHTML=`<div class="vscene"><div class="vic">${ic}</div><h2>${esc(ti)}</h2><p>${esc(tx)}</p></div><div class="bar" style="margin:.6rem 0"><i style="width:${(VS.i+1)/VID.length*100}%"></i></div><div class="small muted">Scene ${VS.i+1} of ${VID.length}</div>`;
@@ -4048,6 +4052,19 @@ VIEWS.video=async()=>{VS.play=false;clearTimeout(VS.t);setMain(`<h1>Video guide<
 ACT.vidplay=()=>{VS.play=!VS.play;if(VS.play&&VS.i>=VID.length-1)VS.i=0;vidDraw();vidTick()};ACT.vidnext=()=>{VS.i=Math.min(VID.length-1,VS.i+1);vidDraw();vidTick()};ACT.vidprev=()=>{VS.i=Math.max(0,VS.i-1);vidDraw();vidTick()};
 CHG.vidvoice=b=>{VS.voice=b.checked;if(!VS.voice&&typeof stopSay==='function')stopSay();else vidDraw()};
 NAV.find(n=>n[0]==='Help')[1].push(['video','Video guide']);
+
+/* Profile photo: chosen on this device, shrunk to 256x256, kept in your settings (encrypted if encryption is on). Never uploaded anywhere. */
+const photoOf=()=>settings().photo||'';
+const photoImg=(sz)=>photoOf()?`<img src="${photoOf()}" alt="Your photo" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;border:2px solid #cfd8dc">`:`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:#e3edf2;display:flex;align-items:center;justify-content:center;font-size:${Math.round(sz/2)}px">👤</div>`;
+CHG.photoup=async b=>{const f=b.files&&b.files[0];if(!f)return;if(!/^image\//.test(f.type))return toast('Please choose an image file',true);
+  try{const url=URL.createObjectURL(f);const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(new Error('This image could not be read'));im.src=url});
+    const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const s=Math.min(im.naturalWidth,im.naturalHeight);g.fillStyle='#fff';g.fillRect(0,0,256,256);g.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,256,256);URL.revokeObjectURL(url);
+    await saveSettings({photo:c.toDataURL('image/jpeg',0.85)});toast('Photo saved');buildNav();route()}catch(e){toast(e.message,true)}};
+ACT.photodel=async()=>{if(!await confirmBox('Remove your photo?','Remove'))return;await saveSettings({photo:''});buildNav();route()};
+const _pp=VIEWS.profile;VIEWS.profile=async(a)=>{await _pp(a);const m=$('#main');if(!m)return;const h1=m.querySelector('h1');
+  const h=`<div class="card" style="margin:.6rem 0"><div class="row" style="align-items:center">${photoImg(84)}<div><b>Your photo</b><div class="small muted">Stays on this device only. It is shrunk and cropped to a square.</div><div class="row" style="margin-top:.4rem"><label class="btn sm primary" style="cursor:pointer">Upload or take photo<input type="file" accept="image/*" data-chg="photoup" style="display:none"></label>${photoOf()?'<button class="btn sm danger" data-act="photodel">Remove</button>':''}</div></div></div></div>`;
+  if(h1)h1.insertAdjacentHTML('afterend',h)};
+const _bn2=buildNav;buildNav=function(){_bn2.apply(this,arguments);const b=$('#nav .brand');if(b&&photoOf()&&!$('#nav .mypic'))b.insertAdjacentHTML('afterend','<a class="mypic" data-act="nav" data-to="profile" style="display:flex;align-items:center;gap:.5rem;padding:.4rem .8rem">'+photoImg(34)+'<span class="small">My profile</span></a>')};
 
 /* ===== boot ===== */
 (async function boot(){
