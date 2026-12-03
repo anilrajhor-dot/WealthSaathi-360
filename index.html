@@ -3899,6 +3899,21 @@ ACT.qapdf=()=>{const s=qaSum();const wrap=(t,n)=>{const o=[];t=String(t);while(t
   for(const r of [...QA.res].sort((a,b)=>(a.status==='fail'?0:1)-(b.status==='fail'?0:1))){L.push('['+QA_L[r.status]+'] '+r.mod+' - '+r.name);if(r.status!=='pass'||r.diff!==''){wrap('   expected: '+r.exp+' | actual: '+r.act+(r.diff!==''?' | diff: '+r.diff:''),112).forEach(x=>L.push(x));if(r.fix&&r.status!=='nt')wrap('   fix: '+r.fix,112).forEach(x=>L.push(x))}}
   downloadFile('WealthSaathi360-QA-report-'+today()+'.pdf',qaPdfBytes(L),'application/pdf')};
 NAV.find(n=>n[0]==='Help')[1].push(['qa','QA Testing & Reconciliation']);
+/* ---------- Data mismatch scan with one-tap safe fixes (changes only after confirmation, each shows before/after) ---------- */
+function qaScan(){const F=[];const nm=r=>r.test?' [test data]':'';
+  for(const a of list('accounts')){const T=list('txns').filter(t=>t.accountId===a.id&&t.status==='approved');if(!T.length)continue;const L=accountBalanceLedger(a);const cur=a.balance!=null?+a.balance:null;
+    if(cur!=null&&Math.abs(cur-L)>0.01)F.push({id:'bal:'+a.id,what:'Account balance differs from ledger — '+(a.bank||'')+' '+(a.accNo||'')+nm(a),before:inr(cur),after:inr(L),fix:async()=>{a.balance=L;await put('accounts',a)}})}
+  for(const t of list('txns')){if(!t.linkedTo)continue;const o=get('txns',t.linkedTo);if(!o)F.push({id:'lk:'+t.id,what:'Transfer links to a missing transaction — '+(t.desc||'').slice(0,40)+nm(t),before:'linked',after:'unlinked',fix:async()=>{t.linkedTo=null;await put('txns',t)}});
+    else if(o.linkedTo!==t.id&&t.id<o.id)F.push({id:'lk:'+t.id,what:'Transfer link is one-way — '+(t.desc||'').slice(0,40)+nm(t),before:'one-way',after:'linked both ways',fix:async()=>{o.linkedTo=t.id;await put('txns',o)}})}
+  for(const k of ['pension','interest','dividends','rent','bonds','otherinc']){for(const r of list(k)){if(r.gross==null||r.gross===''||r.net==null||r.net==='')continue;const e=r2((+r.gross)-(+r.tds||0));if(Math.abs(e-(+r.net))>1)F.push({id:'net:'+k+':'+r.id,what:'Net ≠ gross − TDS in '+k+' on '+fmtDate(r.date)+nm(r),before:'net '+inr(r.net),after:'net '+inr(e),fix:async()=>{r.net=e;await put(k,r)}})}}
+  return F}
+ACT.qascan=()=>{QA.fx=qaScan();QA.fxDone=false;route()};
+ACT.qafix=async b=>{const f=(QA.fx||[]).find(x=>x.id===b.dataset.id);if(!f)return;if(!await confirmBox('Fix: '+f.what+'\nBefore: '+f.before+'\nAfter: '+f.after,'Fix it'))return;await f.fix();await qaLog('fix',f.what+' '+f.before+' → '+f.after);QA.fx=qaScan();toast('Fixed');route()};
+ACT.qafixall=async()=>{const L=QA.fx||[];if(!L.length||!await confirmBox('Apply all '+L.length+' fixes listed? Each one is logged in the audit log.','Fix all'))return;for(const f of L){await f.fix();await qaLog('fix',f.what+' '+f.before+' → '+f.after)}QA.fx=qaScan();toast('Fixed '+L.length);route()};
+const _qaView=VIEWS.qa;VIEWS.qa=async()=>{await _qaView();const m=$('#main');if(!m)return;const F=QA.fx;const h=`<div class="card" style="margin-top:1rem"><h3>Data mismatches (auto-fixable)</h3><div class="row"><button class="btn" data-act="qascan">Scan my data</button>${F&&F.length?'<button class="btn primary" data-act="qafixall">Fix all ('+F.length+')</button>':''}</div>
+  <div class="small muted">Finds record-level inconsistencies and fixes them with one tap after a before/after confirmation. It does <b>not</b> change calculation rules: a failed test in the table above means the app's calculation or a rule needs developer attention and has no Fix button.</div>
+  ${F?(F.length?'<div class="tblwrap"><table class="tbl"><thead><tr><th>Mismatch</th><th>Now</th><th>Fix to</th><th></th></tr></thead><tbody>'+F.map(f=>`<tr style="background:#fdeceb"><td>${esc(f.what)}</td><td>${esc(f.before)}</td><td>${esc(f.after)}</td><td><button class="btn sm primary" data-act="qafix" data-id="${esc(f.id)}">Fix it</button></td></tr>`).join('')+'</tbody></table></div>':'<div class="alert a-ok small" style="margin-top:.5rem">No mismatches found in balances, transfer links or income net amounts.</div>'):''}</div>`;
+  const log=[...m.querySelectorAll('.card')].pop();log?log.insertAdjacentHTML('beforebegin',h):m.insertAdjacentHTML('beforeend',h)};
 
 /* Built-in animated video guide: self-contained scenes with captions and optional voice. Not a recorded video file. */
 const VID=[
