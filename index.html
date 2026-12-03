@@ -4054,23 +4054,35 @@ CHG.vidvoice=b=>{VS.voice=b.checked;if(!VS.voice&&typeof stopSay==='function')st
 NAV.find(n=>n[0]==='Help')[1].push(['video','Video guide']);
 
 /* Profile photo: chosen on this device, shrunk to 256x256, kept in your settings (encrypted if encryption is on). Never uploaded anywhere. */
-const photoOf=()=>settings().photo||'';
+const PHK='ws360_loginpic';const lsGet=()=>{try{return localStorage.getItem(PHK)||''}catch(e){return ''}};const lsSet=v=>{try{v?localStorage.setItem(PHK,v):localStorage.removeItem(PHK)}catch(e){}};
+let _sp='';try{_sp=settings().photo||''}catch(e){}
+const photoOf=()=>{let v='';try{v=settings().photo||''}catch(e){}return v||(AUTH&&AUTH.unlocked?'':lsGet())};
+async function photoMake(f,px){const url=URL.createObjectURL(f);try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(new Error('This image could not be read'));im.src=url});const c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d');const q=Math.min(im.naturalWidth,im.naturalHeight);g.fillStyle='#fff';g.fillRect(0,0,px,px);g.drawImage(im,(im.naturalWidth-q)/2,(im.naturalHeight-q)/2,q,q,0,0,px,px);return c.toDataURL('image/jpeg',px>128?0.85:0.8)}finally{URL.revokeObjectURL(url)}}
 const photoImg=(sz)=>photoOf()?`<img src="${photoOf()}" alt="Your photo" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;border:2px solid #cfd8dc">`:`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:#e3edf2;display:flex;align-items:center;justify-content:center;font-size:${Math.round(sz/2)}px">👤</div>`;
 CHG.photoup=async b=>{const f=b.files&&b.files[0];if(!f)return;if(!/^image\//.test(f.type))return toast('Please choose an image file',true);
   try{const url=URL.createObjectURL(f);const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(new Error('This image could not be read'));im.src=url});
     const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const s=Math.min(im.naturalWidth,im.naturalHeight);g.fillStyle='#fff';g.fillRect(0,0,256,256);g.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,256,256);URL.revokeObjectURL(url);
-    await saveSettings({photo:c.toDataURL('image/jpeg',0.85)});toast('Photo saved');buildNav();route()}catch(e){toast(e.message,true)}};
-ACT.photodel=async()=>{if(!await confirmBox('Remove your photo?','Remove'))return;await saveSettings({photo:''});buildNav();route()};
+    await saveSettings({photo:c.toDataURL('image/jpeg',0.85)});lsSet(await photoMake(f,128));toast('Photo saved');buildNav();route()}catch(e){toast(e.message,true)}};
+ACT.photodel=async()=>{if(!await confirmBox('Remove your photo?','Remove'))return;await saveSettings({photo:''});lsSet('');buildNav();route()};
 const _pp=VIEWS.profile;VIEWS.profile=async(a)=>{await _pp(a);const m=$('#main');if(!m)return;const h1=m.querySelector('h1');
   const h=`<div class="card" style="margin:.6rem 0"><div class="row" style="align-items:center">${photoImg(84)}<div><b>Your photo</b><div class="small muted">Stays on this device only. It is shrunk and cropped to a square.</div><div class="row" style="margin-top:.4rem"><label class="btn sm primary" style="cursor:pointer">Upload or take photo<input type="file" accept="image/*" data-chg="photoup" style="display:none"></label>${photoOf()?'<button class="btn sm danger" data-act="photodel">Remove</button>':''}</div></div></div></div>`;
   if(h1)h1.insertAdjacentHTML('afterend',h)};
 const _bn2=buildNav;buildNav=function(){_bn2.apply(this,arguments);const b=$('#nav .brand');if(b&&photoOf()&&!$('#nav .mypic'))b.insertAdjacentHTML('afterend','<a class="mypic" data-act="nav" data-to="profile" style="display:flex;align-items:center;gap:.5rem;padding:.4rem .8rem">'+photoImg(34)+'<span class="small">My profile</span></a>')};
 /* Photo on the main screen: round picture in the top bar (tap = choose photo) and a greeting card on the Dashboard */
 const photoPick=sz=>`<label title="${photoOf()?'Change photo':'Add your photo'}" style="cursor:pointer;display:inline-block;position:relative">${photoImg(sz)}${photoOf()?'':'<span style="position:absolute;right:-2px;bottom:-2px;background:#0f5e7a;color:#fff;border-radius:50%;width:'+Math.round(sz/2.4)+'px;height:'+Math.round(sz/2.4)+'px;font-size:'+Math.round(sz/3)+'px;display:flex;align-items:center;justify-content:center">+</span>'}<input type="file" accept="image/*" data-chg="photoup" style="display:none"></label>`;
-function photoTop(){const t=$('#top');if(!t)return;let s=$('#toppic');if(!s){s=document.createElement('span');s.id='toppic';s.style.cssText='margin-left:auto;display:inline-flex;align-items:center';t.appendChild(s)}s.innerHTML=photoPick(34)}
+function photoTop(){const t=$('#top');if(!t)return;if(!settings().photo&&lsGet()&&!window.__phSync){window.__phSync=1;saveSettings({photo:lsGet()}).then(()=>{buildNav();photoTop()})}let s=$('#toppic');if(!s){s=document.createElement('span');s.id='toppic';s.style.cssText='margin-left:auto;display:inline-flex;align-items:center';t.appendChild(s)}s.innerHTML=photoPick(34)}
 const _pr=route;route=async function(){await _pr.apply(this,arguments);try{photoTop()}catch(e){}};
 const _ph=VIEWS.home;VIEWS.home=async(a)=>{await _ph(a);const m=$('#main');if(!m)return;const P=settings().profile||{};const nm=P.name||(list('members')[0]||{}).name||'';
   m.insertAdjacentHTML('afterbegin',`<div class="card" style="margin-bottom:.7rem"><div class="row" style="align-items:center;gap:.8rem">${photoPick(72)}<div><b style="font-size:1.1rem">${nm?'Welcome, '+esc(nm):'Welcome'}</b><div class="small muted">${photoOf()?'Tap your picture to change it.':'Tap the round picture to add your photo (kept on this device only).'}</div></div></div></div>`)};
+
+/* Login screen: small round photo (a 128px copy kept in this browser so it can show before you sign in; the full photo stays in your settings) */
+const _ab=authBox;authBox=function(inner){const h=_ab.apply(this,arguments);const t=lsGet();const pic=t?`<img src="${t}" alt="Your photo" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid #cfd8dc">`:`<div style="width:84px;height:84px;border-radius:50%;background:#e3edf2;display:flex;align-items:center;justify-content:center;font-size:42px">👤</div>`;
+  const blk=`<div style="text-align:center;margin-bottom:.8rem"><label style="cursor:pointer;display:inline-block">${pic}<div class="small" style="color:var(--pri);font-weight:600;margin-top:.2rem">${t?'Change photo':'＋ Add your photo'}</div><input type="file" accept="image/*" id="loginpic" style="display:none"></label>${t?' <a href="#" id="loginpicdel" class="small">Remove</a>':''}</div>`;
+  return h.replace('<div class="authbox">','<div class="authbox">'+blk)};
+document.addEventListener('change',async e=>{if(!e.target||e.target.id!=='loginpic')return;const f=e.target.files&&e.target.files[0];if(!f||!/^image\//.test(f.type))return;try{lsSet(await photoMake(f,128));if(typeof AUTH!=='undefined'&&AUTH.unlocked){await saveSettings({photo:await photoMake(f,256)})}const lb=e.target.closest('.authbox');if(lb){const i=lb.querySelector('label');i.querySelector('img,div').outerHTML=`<img src="${lsGet()}" alt="Your photo" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid #cfd8dc">`}}catch(x){alert(x.message)}});
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='loginpicdel'){e.preventDefault();lsSet('');const b=e.target.closest('.authbox');if(b){const d=b.firstElementChild;d.querySelector('img').outerHTML='<div style="width:84px;height:84px;border-radius:50%;background:#e3edf2;display:flex;align-items:center;justify-content:center;font-size:42px">👤</div>';e.target.remove()}}});
+
+setTimeout(async()=>{try{if(AUTH.unlocked&&settings().photo&&!lsGet()){const b=await (await fetch(settings().photo)).blob();lsSet(await photoMake(b,128))}}catch(e){}},1500);
 
 /* ===== boot ===== */
 (async function boot(){
