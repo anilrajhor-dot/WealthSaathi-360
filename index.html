@@ -3246,6 +3246,16 @@ VIEWS.selftest=async()=>{setMain('<h1>Self-test</h1><p class="small muted">Check
 (function(){const b=NAV.find(s=>s[0]==='Bank statements');if(b&&!b[1].some(x=>x[0]==='insights')){const i=b[1].findIndex(x=>x[0]==='bankdash');b[1].splice(i<0?b[1].length:i+1,0,['insights','Statement insights'],['intcheck','Bank interest check'],['booktobank','Book-to-bank reconciliation'])}
   const h=NAV.find(s=>s[0]==='Help');if(h&&!h[1].some(x=>x[0]==='selftest'))h[1].push(['selftest','Self-test']);try{buildNav()}catch(e){}})();
 
+/* ---------- MoneyDesk-style extra calculators ---------- */
+CALCS.hra={t:'HRA exemption (old regime)',d:'Least of actual HRA, rent paid less 10% of salary, and 50% / 40% of salary.',f:[['basic','Basic salary + DA, per year (₹)',600000],['hra','HRA received, per year (₹)',240000],['rent','Rent paid, per year (₹)',216000],['metro','Metro city? (1 = Delhi, Mumbai, Kolkata, Chennai; 0 = other)',1]],
+ run:v=>{const a=v.hra,b=Math.max(0,v.rent-0.1*v.basic),c=v.basic*(v.metro?0.5:0.4),ex=Math.min(a,b,c);return{res:[['Actual HRA received',RUP(a)],['Rent paid less 10% of salary',RUP(b)],[(v.metro?'50%':'40%')+' of salary',RUP(c)],['HRA exempt from tax',RUP(ex)],['HRA taxable',RUP(v.hra-ex)]],note:'Applies to the old regime only. Rent above ₹1 lakh a year needs the landlord\'s PAN. Check with your employer or a CA.'}}};
+CALCS.offers={t:'Loan offer comparison',d:'Compare two lenders by EMI, fees and total cost.',f:[['p','Loan amount (₹)',2500000],['yrs','Tenure (years)',15],['r1','Offer A: rate % a year',9],['f1','Offer A: processing fee (₹)',15000],['r2','Offer B: rate % a year',8.75],['f2','Offer B: processing fee (₹)',40000]],
+ run:v=>{const n=Math.round(v.yrs*12),e1=emiOf(v.p,v.r1,n),e2=emiOf(v.p,v.r2,n),c1=e1*n+v.f1,c2=e2*n+v.f2;return{res:[['Offer A EMI',RUP(e1)],['Offer A total cost (interest + fee)',RUP(c1-v.p)],['Offer B EMI',RUP(e2)],['Offer B total cost (interest + fee)',RUP(c2-v.p)],['Cheaper overall',c1===c2?'Same':(c1<c2?'Offer A':'Offer B')+' by '+RUP(Math.abs(c1-c2))]],note:'Ignores insurance, GST on fees, and rate changes on floating loans.'}}};
+CALCS.sec80c={t:'80C room left',d:'How much more you can invest under Section 80C this year.',f:[['lim','80C limit (₹)',150000],['done','Already invested / paid (₹)',90000],['rate','Your highest slab rate % (old regime)',30],['cess','Cess %',4]],
+ run:v=>{const room=Math.max(0,v.lim-v.done);return{res:[['Room left under 80C',RUP(room)],['Approx. tax saved if you use it all',RUP(room*v.rate/100*(1+v.cess/100))]],note:'Old regime only. Saving depends on your actual taxable income; see the Tax Manager for the exact comparison.'}}};
+CALCS.tdsm={t:'Monthly TDS estimate',d:'Tax from the Tax Manager spread over 12 months.',f:[['tax','Estimated yearly tax (₹)',0],['paid','Tax already deducted this year (₹)',0],['left','Months remaining in the year',12]],
+ run:v=>{let t=v.tax;if(!t){try{const x=taxBoth(ST.fy,primaryId());t=Math.round(x.best.total)}catch(e){t=0}}const m=Math.max(1,v.left);return{res:[['Yearly tax used',RUP(t)],['Still to be deducted',RUP(Math.max(0,t-v.paid))],['Monthly TDS needed',RUP(Math.max(0,t-v.paid)/m)]],note:'Leave yearly tax as 0 to use the estimate from your Tax Manager. Your employer\'s actual TDS may differ.'}}};
+
 /* ===== boot ===== */
 (async function boot(){
   try{
